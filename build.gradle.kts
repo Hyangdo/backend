@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.hyangdo"
-version = "0.0.1-SNAPSHOT"
+version = "0.1.0-SNAPSHOT"
 description = "backend"
 
 java {
@@ -37,4 +37,8 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // 외부 DB 상태는 Gradle의 파일 변경 검사로 알 수 없다.
+    if (providers.environmentVariable("TEST_DB_URL").isPresent) {
+        outputs.upToDateWhen { false }
+    }
 }

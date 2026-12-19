@@ -1,3 +1,18 @@
 spring:
   application:
     name: backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/hyangdo}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  sql:
+    init:
+      # 초기 구축 시에만 DDL 권한이 있는 계정으로 실행한다.
+      mode: ${DB_INIT_MODE:never}
+      schema-locations: classpath:Schema.sql
+      encoding: UTF-8
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
