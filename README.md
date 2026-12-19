@@ -1,0 +1,33 @@
+# 향도 백엔드
+
+JDK 25와 MySQL 8.4 기준이다. 프로젝트의 Gradle Wrapper를 사용한다.
+
+## 로컬 DB 연결
+
+1. MySQL에서 `CREATE DATABASE IF NOT EXISTS hyangdo CHARACTER SET utf8mb4;`를 실행한다.
+2. 실행 환경에 `DB_USERNAME`과 `DB_PASSWORD`를 지정한다. 다른 주소나 DB를 사용할 때는 `DB_URL`도 지정한다. 기본 주소는 `jdbc:mysql://localhost:3306/hyangdo`이다.
+3. 처음에는 테이블 생성 권한이 있는 계정으로 아래 명령을 실행한다.
+
+```powershell
+.\gradlew.bat bootRun --args="--spring.sql.init.mode=always"
+```
+
+이후에는 `.\gradlew.bat bootRun`으로 실행한다. 기본값은 `DB_INIT_MODE=never`다.
+[Schema.sql](src/main/resources/Schema.sql)은 없는 테이블만 생성한다. 기존 테이블의 구조 변경은 별도 SQL로 적용한다.
+
+## MyBatis
+
+`io.github.hyangdo` 하위 인터페이스에 `@Mapper`를 붙이고 XML을 `src/main/resources/mapper/` 아래에 둔다.
+XML의 namespace는 인터페이스의 전체 클래스명과 일치해야 한다. 예를 들어 `region_code`는 `regionCode`에 매핑된다.
+
+## 테스트
+
+일반 테스트는 `.\gradlew.bat test`로 실행한다. MySQL 통합 테스트는 별도 DB를 준비한 뒤 아래처럼 실행한다.
+`DB_USERNAME`과 `DB_PASSWORD`에는 해당 테스트 DB의 테이블 생성 및 읽기·쓰기 권한이 있는 계정을 지정한다.
+
+```powershell
+$env:TEST_DB_URL = 'jdbc:mysql://localhost:3306/hyangdo_test'
+.\gradlew.bat test
+```
+
+`TEST_DB_URL`을 생략하면 MySQL 통합 테스트는 건너뛴다. 테스트용 테이블은 유지되고 테스트에서 입력한 지역 데이터는 롤백된다.
