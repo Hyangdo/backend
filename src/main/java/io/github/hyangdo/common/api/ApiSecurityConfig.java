@@ -5,6 +5,7 @@ import java.io.IOException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -23,7 +24,10 @@ class ApiSecurityConfig {
         AuthenticationEntryPoint unauthorized = (request, response, ex) ->
                 writeError(mapper, response, ErrorCode.UNAUTHORIZED);
         return http
-                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/regions", "/api/regions/sido",
+                                "/api/regions/resolve", "/api/public-places").permitAll()
+                        .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors
                         .defaultAuthenticationEntryPointFor(unauthorized, api)
                         .defaultAccessDeniedHandlerFor((request, response, ex) ->
