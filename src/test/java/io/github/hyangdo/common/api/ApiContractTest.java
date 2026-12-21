@@ -94,9 +94,10 @@ class ApiContractTest {
         mvc.perform(get("/api/probe"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
-        mvc.perform(post("/api/probe").with(user("member")))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        // 토큰 인증은 세션을 쓰지 않으므로 CSRF 토큰 없이도 요청을 처리한다.
+        mvc.perform(post("/api/probe").with(user("member"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"nickname\":\"향도\"}"))
+                .andExpect(status().isNoContent());
     }
 
     @ParameterizedTest
