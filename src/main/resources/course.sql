@@ -33,3 +33,14 @@ CREATE TABLE IF NOT EXISTS course_item (
     ON DELETE CASCADE,
   CONSTRAINT ck_course_item_day CHECK (day_no BETWEEN 1 AND 7)
 ) ENGINE=InnoDB COMMENT='길의 장소';
+-- 좋아요: 복합 기본키로 한 회원이 한 글에 한 번만 누른다. 취소하면 행을 지운다
+CREATE TABLE IF NOT EXISTS course_like (
+  course_id  BIGINT   NOT NULL,
+  member_id  BIGINT   NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (course_id, member_id),
+  KEY idx_course_like_member (member_id),
+  CONSTRAINT fk_course_like_course FOREIGN KEY (course_id) REFERENCES course (course_id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_course_like_member FOREIGN KEY (member_id) REFERENCES member (member_id)
+) ENGINE=InnoDB COMMENT='길 좋아요';

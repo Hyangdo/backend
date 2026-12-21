@@ -25,6 +25,7 @@ class ApiSecurityConfig {
                 writeError(mapper, response, ErrorCode.UNAUTHORIZED);
         return http
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/courses", "/api/courses/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/regions", "/api/regions/sido",
                                 "/api/regions/resolve", "/api/public-places").permitAll()
                         .anyRequest().authenticated())

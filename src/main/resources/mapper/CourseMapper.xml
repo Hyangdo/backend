@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.hyangdo.course.CourseMapper">
+    <sql id="summary">
+        SELECT c.course_id, c.title, c.sido_code, c.hashtags, c.visibility, c.view_count,
+               COALESCE(l.likes, 0) AS like_count, c.member_id,
+               CASE WHEN m.status = 'WITHDRAWN' THEN '탈퇴한 회원' ELSE m.nickname END AS nickname,
+               c.created_at, c.updated_at
+        FROM course c JOIN member m ON c.member_id = m.member_id
+        LEFT JOIN (SELECT course_id, COUNT(*) AS likes FROM course_like GROUP BY course_id) l
+            ON l.course_id = c.course_id
+    </sql>
+    <sql id="filters">
+        <where>
+            <choose>
+                <when test="filter.owner != null">c.member_id = #{filter.owner}</when>
+                <otherwise>c.visibility = 'PUBLIC'</otherwise>
+            </choose>
+            <if test="filter.sidoCode != null">AND c.sido_code = #{filter.sidoCode}</if>
+            <if test="filter.keyword != null">
+                AND (LOCATE(#{filter.keyword}, c.title) > 0 OR LOCATE(#{filter.keyword}, c.hashtags) > 0)
+            </if>
+        </where>
+    </sql>
+    <select id="list" resultType="io.github.hyangdo.course.CourseMapper$Row">
+        <include refid="summary"/>
+        <include refid="filters"/>
+        ORDER BY
+        <if test="filter.score">c.view_count + COALESCE(l.likes, 0) * 5 DESC,</if>
+        c.created_at DESC, c.course_id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM course c <include refid="filters"/>
+    </select>
+    <select id="detail" resultType="io.github.hyangdo.course.CourseMapper$Row">
+        <include refid="summary"/> WHERE c.course_id = #{id}
+    </select>
+    <select id="places" resultType="io.github.hyangdo.course.CourseMapper$Place">
+        SELECT course_id, day_no, visit_order, place_name, lat, lng, visit_time, stay_minutes, memo
+        FROM course_item WHERE course_id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+        ORDER BY course_id, day_no, visit_order
+    </select>
+</mapper>

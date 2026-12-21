@@ -1,6 +1,9 @@
 package io.github.hyangdo.course;
 
 import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import org.apache.ibatis.annotations.*;
 
@@ -32,4 +35,56 @@ interface CourseMapper {
             </script>
             """)
     void insertItems(@Param("courseId") long courseId, @Param("items") List<CourseRequest.Item> items);
+
+    record Row(long courseId, String title, String sidoCode, String hashtags, String visibility,
+               int viewCount, long likeCount, long memberId, String nickname,
+               LocalDateTime createdAt, LocalDateTime updatedAt) {}
+    record Place(long courseId, int dayNo, int visitOrder, String placeName, BigDecimal lat,
+                 BigDecimal lng, LocalTime visitTime, Integer stayMinutes, String memo) {
+        CourseRequest.Item item() {
+            return new CourseRequest.Item(dayNo, visitOrder, placeName, lat, lng,
+                    visitTime == null ? null : visitTime.toString(), stayMinutes, memo);
+        }
+    }
+    record Filter(Long owner, String sidoCode, String keyword, boolean score) {}
+    record Access(long memberId, String visibility) {}
+    record Viewer(long memberId, String role) {}
+
+    List<Row> list(@Param("filter") Filter filter, @Param("size") int size, @Param("offset") long offset);
+    long count(@Param("filter") Filter filter);
+    Row detail(long id);
+    List<Place> places(@Param("ids") List<Long> ids);
+
+    @Select("SELECT member_id, role FROM member WHERE login_id = #{login} AND status = 'ACTIVE'")
+    Viewer viewer(String login);
+
+    @Select("SELECT member_id, visibility FROM course WHERE course_id = #{id} FOR UPDATE")
+    Access lock(long id);
+
+    @Update("UPDATE course SET view_count = view_count + 1, updated_at = updated_at WHERE course_id = #{id}")
+    void increment(long id);
+
+    @Update("""
+            UPDATE course SET title=#{body.title}, sido_code=#{body.sidoCode}, hashtags=#{tags},
+                   visibility=#{body.visibility}, updated_at=CURRENT_TIMESTAMP WHERE course_id=#{id}
+            """)
+    void update(@Param("id") long id, @Param("body") CourseRequest body, @Param("tags") String tags);
+
+    @Delete("DELETE FROM course_item WHERE course_id=#{id}")
+    void clearPlaces(long id);
+
+    @Delete("DELETE FROM course WHERE course_id=#{id}")
+    void delete(long id);
+
+    @Select("SELECT COUNT(*) FROM course_like WHERE course_id=#{id}")
+    long likes(long id);
+
+    @Select("SELECT COUNT(*) FROM course_like WHERE course_id=#{id} AND member_id=#{member}")
+    int liked(@Param("id") long id, @Param("member") long member);
+
+    @Insert("INSERT INTO course_like(course_id,member_id) VALUES(#{id},#{member})")
+    void like(@Param("id") long id, @Param("member") long member);
+
+    @Delete("DELETE FROM course_like WHERE course_id=#{id} AND member_id=#{member}")
+    void unlike(@Param("id") long id, @Param("member") long member);
 }
