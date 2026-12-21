@@ -6,6 +6,7 @@ JDK 25와 MySQL 8.4 기준이다. 프로젝트의 Gradle Wrapper를 사용한다
 
 1. MySQL에서 `CREATE DATABASE IF NOT EXISTS hyangdo CHARACTER SET utf8mb4;`를 실행한다.
 2. 실행 환경에 `DB_USERNAME`과 `DB_PASSWORD`를 지정한다. 다른 주소나 DB를 사용할 때는 `DB_URL`도 지정한다. 기본 주소는 `jdbc:mysql://localhost:3306/hyangdo`이다.
+   JWT 서명 키 `JWT_SECRET`(32바이트 이상의 임의 문자열)도 지정한다. 토큰 유효 시간은 `JWT_EXPIRY`로 바꾸며 기본값은 `2h`다.
 3. 처음에는 테이블 생성 권한이 있는 계정으로 아래 명령을 실행한다.
 
 ```powershell
@@ -25,7 +26,8 @@ XML의 namespace는 인터페이스의 전체 클래스명과 일치해야 한�
 - 단건은 DTO를 직접 반환한다. 생성 시 HTTP 201을 사용하고, 본문이 없는 응답은 `ResponseEntity.noContent().build()`로 반환한다.
 - 페이지 목록은 컨트롤러에서 `@Valid @ModelAttribute PageQuery query`로 받는다. 기본값은 `page=1`, `size=20`이며 둘 다 양수여야 한다. 조회 시 `query.offset()`과 `query.size()`를 사용하고 `PageResponse.of(items, query, totalCount)`를 반환한다.
 - 도메인 오류는 예를 들어 `throw new ApiException(ErrorCode.LOGIN_ID_TAKEN);`으로 처리한다. 필드별 사유가 있으면 두 번째 인자로 `List<ApiError.FieldError>`를 전달한다. 사유에는 사용자 입력 원문이나 내부 예외 메시지를 넣지 않는다.
-- 인증이 필요한 기존 보안 정책과 CSRF 보호를 유지한다. JWT 및 공개 경로 설정은 인증 기능에서 적용한다.
+- 회원 전용 API는 `Authorization: Bearer {토큰}` 헤더로 인증한다. 세션을 쓰지 않으므로 CSRF 보호는 끈다. 공개 경로는 `ApiSecurityConfig`에 추가한다.
+- 토큰은 `JwtTokens.issue(loginId)`로 발급한다. 요청마다 토큰의 회원이 `ACTIVE`인지 확인하고, 아니면 401을 반환한다. 권한은 `member.role`에 따라 `ROLE_USER` 또는 `ROLE_ADMIN`이다.
 
 목록 응답 예시
 
@@ -57,7 +59,7 @@ $env:TEST_DB_URL = 'jdbc:mysql://localhost:3306/hyangdo_test'
 
 ## 길 등록
 
-`POST /api/courses`는 Spring Security의 `Principal.getName()`을 회원의 `login_id`로 사용한다. 인증 연동 시 이 값과 JWT 인증 필터, CSRF 정책을 확인한다. 요청 본문에서는 작성자 ID를 받지 않는다.
+`POST /api/courses`는 Spring Security의 `Principal.getName()`을 회원의 `login_id`로 사용한다. JWT의 subject가 `login_id`다. 요청 본문에서는 작성자 ID를 받지 않는다.
 
 기존 개발 DB에는 회원 테이블을 만든 뒤 `src/main/resources/course.sql`을 한 번 적용한다. 새 DB에서는 `DB_INIT_MODE=always`로 초기화할 때 두 스키마가 차례로 적용된다. 기존 저장 길 테이블의 데이터는 이전하지 않는다.
 

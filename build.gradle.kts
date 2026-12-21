@@ -20,6 +20,7 @@ repositories {
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.1")
@@ -38,6 +39,7 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    environment("JWT_SECRET", "test-only-jwt-secret-0123456789abcdef")
     // 외부 DB 상태는 Gradle의 파일 변경 검사로 알 수 없다.
     if (providers.environmentVariable("TEST_DB_URL").isPresent) {
         outputs.upToDateWhen { false }

@@ -1,5 +1,11 @@
 # 백엔드 변경 이력
 
+## 0.3.0-SNAPSHOT | 2026-12-21 | #12
+
+- formLogin·httpBasic 대신 JWT(HS256) Bearer 토큰으로 인증한다. 세션과 CSRF 보호는 쓰지 않는다.
+- 요청마다 토큰의 회원이 활동 상태인지 확인하고 `member.role`을 권한으로 쓴다.
+- 실행 환경에 `JWT_SECRET`이 필요하다. 비밀번호 해시용 BCrypt `PasswordEncoder`를 추가했다.
+
 ## 0.3.0-SNAPSHOT | 2026-12-19 | #5
 
 - [공공데이터 초기 적재](data/README.md)와 지역 목록, 네이버 좌표 변환, 공공 장소 검색을 추가했다.
