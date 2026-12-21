@@ -32,6 +32,8 @@ class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/courses", "/api/courses/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/regions", "/api/regions/sido",
                                 "/api/regions/resolve", "/api/public-places").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/members/check-id").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/members").permitAll()
                         .anyRequest().authenticated())
                 // 토큰은 Authorization 헤더로만 받으므로 세션과 CSRF 토큰을 쓰지 않는다.
                 .csrf(AbstractHttpConfigurer::disable)
