@@ -54,3 +54,11 @@ $env:TEST_DB_URL = 'jdbc:mysql://localhost:3306/hyangdo_test'
 ```
 
 `TEST_DB_URL`을 생략하면 MySQL 통합 테스트는 건너뛴다. 테스트용 테이블은 유지되고 테스트에서 입력한 지역 데이터는 롤백된다.
+
+## 길 등록
+
+`POST /api/courses`는 Spring Security의 `Principal.getName()`을 회원의 `login_id`로 사용한다. 인증 연동 시 이 값과 JWT 인증 필터, CSRF 정책을 확인한다. 요청 본문에서는 작성자 ID를 받지 않는다.
+
+기존 개발 DB에는 회원 테이블을 만든 뒤 `src/main/resources/course.sql`을 한 번 적용한다. 새 DB에서는 `DB_INIT_MODE=always`로 초기화할 때 두 스키마가 차례로 적용된다. 기존 저장 길 테이블의 데이터는 이전하지 않는다.
+
+`./gradlew test --tests '*CourseCreationTest'`는 외부 DB 없이 H2의 MySQL 호환 모드에서 길 등록과 트랜잭션 롤백을 검증한다.
