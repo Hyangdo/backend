@@ -67,4 +67,8 @@ $env:TEST_DB_URL = 'jdbc:mysql://localhost:3306/hyangdo_test'
 
 기존 개발 DB에는 `src/main/resources/place_post.sql`을 한 번 적용한다. 새 DB는 `DB_INIT_MODE=always` 초기화 때 함께 생성된다.
 
+## 자유게시판·공지사항
+
+기존 개발 DB에는 `src/main/resources/board.sql`을 한 번 적용한다. 공지사항 게시·수정·삭제는 `ApiSecurityConfig`에서 `ADMIN` 역할만 허용하고, 그 외 회원은 403이다.
+
 `./gradlew test --tests '*CourseCreationTest'`는 외부 DB 없이 H2의 MySQL 호환 모드에서 길 등록과 트랜잭션 롤백을 검증한다.

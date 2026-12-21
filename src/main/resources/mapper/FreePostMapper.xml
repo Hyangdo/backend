@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.hyangdo.free.FreePostMapper">
+    <sql id="row">
+        SELECT f.free_post_id, f.title, f.sido_code, f.content, f.member_id,
+               CASE WHEN m.status = 'WITHDRAWN' THEN '탈퇴한 회원' ELSE m.nickname END AS nickname,
+               f.created_at, f.updated_at
+        FROM free_post f JOIN member m ON f.member_id = m.member_id
+    </sql>
+    <sql id="filters">
+        <where>
+            <if test="filter.owner != null">f.member_id = #{filter.owner}</if>
+            <if test="filter.sidoCode != null">AND f.sido_code = #{filter.sidoCode}</if>
+            <if test="filter.keyword != null">AND LOCATE(#{filter.keyword}, f.title) > 0</if>
+        </where>
+    </sql>
+    <select id="list" resultType="io.github.hyangdo.free.FreePostMapper$Row">
+        <include refid="row"/>
+        <include refid="filters"/>
+        ORDER BY f.created_at DESC, f.free_post_id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM free_post f <include refid="filters"/>
+    </select>
+    <select id="detail" resultType="io.github.hyangdo.free.FreePostMapper$Row">
+        <include refid="row"/> WHERE f.free_post_id = #{id}
+    </select>
+</mapper>
