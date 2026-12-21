@@ -63,4 +63,8 @@ $env:TEST_DB_URL = 'jdbc:mysql://localhost:3306/hyangdo_test'
 
 기존 개발 DB에는 회원 테이블을 만든 뒤 `src/main/resources/course.sql`을 한 번 적용한다. 새 DB에서는 `DB_INIT_MODE=always`로 초기화할 때 두 스키마가 차례로 적용된다. 기존 저장 길 테이블의 데이터는 이전하지 않는다.
 
+## 장소 추천 글
+
+기존 개발 DB에는 `src/main/resources/place_post.sql`을 한 번 적용한다. 새 DB는 `DB_INIT_MODE=always` 초기화 때 함께 생성된다.
+
 `./gradlew test --tests '*CourseCreationTest'`는 외부 DB 없이 H2의 MySQL 호환 모드에서 길 등록과 트랜잭션 롤백을 검증한다.
