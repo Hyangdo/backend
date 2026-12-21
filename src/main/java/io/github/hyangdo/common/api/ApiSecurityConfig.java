@@ -29,7 +29,8 @@ class ApiSecurityConfig {
                 writeError(mapper, response, ErrorCode.FORBIDDEN);
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/courses", "/api/courses/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/courses", "/api/courses/*",
+                                "/api/place-posts", "/api/place-posts/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/regions", "/api/regions/sido",
                                 "/api/regions/resolve", "/api/public-places").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/members/check-id").permitAll()
