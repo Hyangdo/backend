@@ -20,6 +20,29 @@ JDK 25와 MySQL 8.4 기준이다. 프로젝트의 Gradle Wrapper를 사용한다
 `io.github.hyangdo` 하위 인터페이스에 `@Mapper`를 붙이고 XML을 `src/main/resources/mapper/` 아래에 둔다.
 XML의 namespace는 인터페이스의 전체 클래스명과 일치해야 한다. 예를 들어 `region_code`는 `regionCode`에 매핑된다.
 
+## API 응답 규칙
+
+- 단건은 DTO를 직접 반환한다. 생성 시 HTTP 201을 사용하고, 본문이 없는 응답은 `ResponseEntity.noContent().build()`로 반환한다.
+- 페이지 목록은 컨트롤러에서 `@Valid @ModelAttribute PageQuery query`로 받는다. 기본값은 `page=1`, `size=20`이며 둘 다 양수여야 한다. 조회 시 `query.offset()`과 `query.size()`를 사용하고 `PageResponse.of(items, query, totalCount)`를 반환한다.
+- 도메인 오류는 예를 들어 `throw new ApiException(ErrorCode.LOGIN_ID_TAKEN);`으로 처리한다. 필드별 사유가 있으면 두 번째 인자로 `List<ApiError.FieldError>`를 전달한다. 사유에는 사용자 입력 원문이나 내부 예외 메시지를 넣지 않는다.
+- 인증이 필요한 기존 보안 정책과 CSRF 보호를 유지한다. JWT 및 공개 경로 설정은 인증 기능에서 적용한다.
+
+목록 응답 예시
+
+```json
+{"items": [], "page": 1, "size": 20, "totalCount": 0}
+```
+
+오류 응답 예시 (HTTP 400)
+
+```json
+{
+  "code": "VALIDATION_FAILED",
+  "message": "입력값을 확인해 주세요.",
+  "fieldErrors": [{"field": "page", "reason": "페이지는 1 이상이어야 합니다."}]
+}
+```
+
 ## 테스트
 
 일반 테스트는 `.\gradlew.bat test`로 실행한다. MySQL 통합 테스트는 별도 DB를 준비한 뒤 아래처럼 실행한다.
