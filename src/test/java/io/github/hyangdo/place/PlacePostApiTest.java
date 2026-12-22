@@ -103,6 +103,10 @@ class PlacePostApiTest {
                 .andExpect(jsonPath("$.items[1].postId").value(3));
         mvc.perform(get("/api/place-posts?sort=score&size=3&sidoCode=11"))
                 .andExpect(jsonPath("$.totalCount").value(1));
+        // 시·도 여러 개(권역). 표에 없는 코드가 섞이면 400이다.
+        mvc.perform(get("/api/place-posts?sidoCode=11,47")).andExpect(jsonPath("$.totalCount").value(3));
+        mvc.perform(get("/api/place-posts?sidoCode=11, 26")).andExpect(jsonPath("$.totalCount").value(1));
+        mvc.perform(get("/api/place-posts?sidoCode=11,99")).andExpect(status().isBadRequest());
 
         // 내가 좋아요한 글만. 다른 조건과 함께 쓸 수 있다.
         mvc.perform(get("/api/place-posts?liked=true")).andExpect(status().isUnauthorized());

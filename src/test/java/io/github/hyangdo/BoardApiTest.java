@@ -81,6 +81,8 @@ class BoardApiTest {
                 .andExpect(jsonPath("$.items[0].freePostId").value(1));
         mvc.perform(get("/api/free-posts?sidoCode=11")).andExpect(jsonPath("$.totalCount").value(1))
                 .andExpect(jsonPath("$.items[0].freePostId").value(2));
+        mvc.perform(get("/api/free-posts?sidoCode=11,47")).andExpect(jsonPath("$.totalCount").value(2));
+        mvc.perform(get("/api/free-posts?sidoCode=1x")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/free-posts?keyword=금오산")).andExpect(jsonPath("$.totalCount").value(1));
         mvc.perform(get("/api/free-posts?mine=true")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/free-posts?mine=true").with(user("reader")))

@@ -9,6 +9,7 @@ import io.github.hyangdo.common.api.ApiException;
 import io.github.hyangdo.common.api.ErrorCode;
 import io.github.hyangdo.common.api.PageQuery;
 import io.github.hyangdo.common.api.PageResponse;
+import io.github.hyangdo.common.api.SidoCodes;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,7 +63,7 @@ class CourseService {
         if ((mine || liked) && member == null) throw new ApiException(ErrorCode.UNAUTHORIZED);
         if (!List.of("latest", "score").contains(sort)) throw new ApiException(ErrorCode.INVALID_REQUEST);
         var filter = new CourseMapper.Filter(mine ? member.memberId() : null,
-                liked ? member.memberId() : null, placePostId, sidoCode,
+                liked ? member.memberId() : null, placePostId, SidoCodes.parse(sidoCode),
                 keyword == null || keyword.isBlank() ? null : keyword.strip(), sort.equals("score"));
         long total = mapper.count(filter);
         if (page.offset() >= total) return PageResponse.of(List.of(), page, total);

@@ -47,7 +47,8 @@ interface CourseMapper {
         }
     }
     /** liker가 있으면 그 회원이 좋아요한 길만, placePostId가 있으면 그 글의 장소가 든 길만 */
-    record Filter(Long owner, Long liker, Long placePostId, String sidoCode, String keyword, boolean score) {}
+    record Filter(Long owner, Long liker, Long placePostId, List<String> sidoCodes, String keyword,
+                  boolean score) {}
     record Access(long memberId, String visibility) {}
     record Viewer(long memberId, String role) {}
 

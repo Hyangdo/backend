@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.*;
 interface FreePostMapper {
     record Row(long freePostId, String title, String sidoCode, String content, long memberId, String nickname,
                LocalDateTime createdAt, LocalDateTime updatedAt) {}
-    record Filter(Long owner, String sidoCode, String keyword) {}
+    record Filter(Long owner, List<String> sidoCodes, String keyword) {}
     record Viewer(long memberId, String role) {}
 
     class GeneratedKey {
