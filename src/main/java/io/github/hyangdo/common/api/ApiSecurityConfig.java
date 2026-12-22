@@ -31,6 +31,7 @@ class ApiSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/courses", "/api/courses/*",
                                 "/api/place-posts", "/api/place-posts/*",
+                                "/api/courses/*/comments", "/api/place-posts/*/comments",
                                 "/api/free-posts", "/api/free-posts/*", "/api/notices", "/api/notices/*").permitAll()
                         .requestMatchers("/api/notices", "/api/notices/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/members/check-id").permitAll()
