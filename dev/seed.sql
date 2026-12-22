@@ -111,6 +111,41 @@ INSERT IGNORE INTO course_item (course_id, day_no, visit_order, place_name, lat,
   (1007, 1, 1, '성심당 본점',    36.327600, 127.427300, '09:00', 40,  '튀김소보로와 부추빵.'),
   (1007, 1, 2, '한밭수목원',     36.366800, 127.388600, '10:30', 120, '빵을 들고 산책합니다.');
 
+-- 장소 추천 글의 대표 사진(한국관광공사 TourAPI에서 찾은 주소). 실제 글은 저장할 때 서버가 찾는다.
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/98/3487598_image2_1.jpg' WHERE post_id = 1001; -- 경복궁
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/04/3304404_image2_1.jpg' WHERE post_id = 1002; -- 북촌한옥마을
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/46/4135946_image2_1.jpg' WHERE post_id = 1003; -- 광장시장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/14/4151814_image2_1.jpg' WHERE post_id = 1004; -- 남산서울타워
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/09/3509909_image2_1.jpg' WHERE post_id = 1005; -- 망원시장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/47/4105447_image2_1.jpg' WHERE post_id = 1006; -- 해운대해수욕장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource_photo/46/4140046_image2_1.JPG' WHERE post_id = 1007; -- 광안리해수욕장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/49/4134449_image2_1.jpg' WHERE post_id = 1008; -- 감천문화마을
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource_photo/05/4108305_image2_1.JPG' WHERE post_id = 1009; -- 자갈치시장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/30/3476830_image2_1.jpg' WHERE post_id = 1010; -- 국제시장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/95/2947395_image2_1.jpg' WHERE post_id = 1012; -- 김광석다시그리기길
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/94/3518594_image2_1.jpg' WHERE post_id = 1014; -- 월미도
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/17/4109317_image2_1.jpg' WHERE post_id = 1015; -- 국립아시아문화전당
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/72/4108472_image2_1.jpg' WHERE post_id = 1018; -- 한밭수목원
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/83/4134483_image2_1.jpg' WHERE post_id = 1019; -- 태화강 국가정원
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/76/3353976_image2_1.jpg' WHERE post_id = 1020; -- 세종호수공원
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/62/4078262_image2_1.jpg' WHERE post_id = 1021; -- 화성행궁
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/39/4145139_image2_1.jpg' WHERE post_id = 1023; -- 안목해변
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/67/4041467_image2_1.jpg' WHERE post_id = 1024; -- 속초관광수산시장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/77/4153677_image2_1.jpg' WHERE post_id = 1025; -- 남이섬
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/52/4173652_image2_1.jpg' WHERE post_id = 1026; -- 청남대
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/32/4125132_image2_1.jpg' WHERE post_id = 1027; -- 공산성
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/39/3358039_image2_1.JPG' WHERE post_id = 1028; -- 전주한옥마을
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/14/4088614_image2_1.jpg' WHERE post_id = 1031; -- 순천만습지
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/35/4097535_image2_1.JPG' WHERE post_id = 1033; -- 첨성대
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/62/3480062_image2_1.jpg' WHERE post_id = 1034; -- 황리단길
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/70/3506170_image2_1.jpg' WHERE post_id = 1035; -- 불국사
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource_photo/75/3415175_image2_1.jpg' WHERE post_id = 1036; -- 하회마을
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/65/4062165_image2_1.JPG' WHERE post_id = 1038; -- 진주성
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource_photo/26/3052926_image2_1.jpg' WHERE post_id = 1039; -- 성산일출봉
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/66/3096066_image2_1.jpg' WHERE post_id = 1041; -- 협재해수욕장
+UPDATE place_post SET image_url = 'https://tong.visitkorea.or.kr/cms/resource/57/3497257_image2_1.jpg' WHERE post_id = 1042; -- 오설록 티뮤지엄
+
+
 -- 좋아요. 점수는 조회수 + 좋아요 × 5다.
 INSERT IGNORE INTO course_like (course_id, member_id) VALUES
   (1001, 1002), (1001, 1003), (1001, 1004),
