@@ -19,10 +19,13 @@ class AiController {
     record Request(
             @NotNull @Pattern(regexp = "11|2[6-9]|3[016]|4[134678]|5[012]") String sidoCode,
             @Min(1) @Max(7) Integer days,
-            @NotBlank @Size(max = 500) String prompt) {}
+            @NotBlank @Size(max = 500) String prompt,
+            @Size(max = 30) List<@NotNull @Valid Previous> previousItems) {}
+
+    record Previous(@Min(1) @Max(7) int dayNo, @NotBlank @Size(max = 50) String placeName) {}
 
     /** items는 길의 items와 같은 형태라 길 만들기에 그대로 채운다. */
-    record Response(String comment, List<Item> items) {}
+    record Response(String comment, String title, List<String> hashtags, List<Item> items) {}
 
     record Item(int dayNo, int visitOrder, String placeName, BigDecimal lat, BigDecimal lng, String visitTime,
                 Integer stayMinutes, String memo) {}
