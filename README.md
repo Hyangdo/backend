@@ -30,7 +30,7 @@ MySQL과 백엔드를 한 번에 띄운다. Docker와 Docker Compose만 있으�
 ## MyBatis
 
 `io.github.hyangdo` 하위 인터페이스에 `@Mapper`를 붙이고 XML을 `src/main/resources/mapper/` 아래에 둔다.
-XML의 namespace는 인터페이스의 전체 클래스명과 일치해야 한다. 예를 들어 `region_code`는 `regionCode`에 매핑된다.
+XML의 namespace는 인터페이스의 전체 클래스명과 일치해야 한다. 예를 들어 `login_id`는 `loginId`에 매핑된다.
 
 ## API 응답 규칙
 
@@ -66,7 +66,7 @@ $env:TEST_DB_URL = 'jdbc:mysql://localhost:3306/hyangdo_test'
 .\gradlew.bat test
 ```
 
-`TEST_DB_URL`을 생략하면 MySQL 통합 테스트는 건너뛴다. 테스트용 테이블은 유지되고 테스트에서 입력한 지역 데이터는 롤백된다.
+`TEST_DB_URL`을 생략하면 MySQL 통합 테스트는 건너뛴다. 테스트용 테이블은 유지되고 테스트에서 입력한 데이터는 롤백된다.
 
 ## 길 등록
 

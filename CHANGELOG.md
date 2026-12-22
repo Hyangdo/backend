@@ -1,5 +1,24 @@
 # 백엔드 변경 이력
 
+## 0.3.0-SNAPSHOT | 2026-12-22 | #26
+
+- 개편 전 지역 API(`/api/regions*`, `/api/public-places`)와 `region` 패키지, 공공데이터 적재 스크립트(`data/`)를 삭제했다.
+- [Schema.sql](src/main/resources/Schema.sql)에는 `member`만 남겼다. `member.region_code`와 개편 전 테이블 정의를 삭제했다. 이미 만든 DB의 옛 테이블과 컬럼은 그대로 남으며 동작에는 영향이 없다.
+- `REGION_NOT_FOUND` 오류 코드를 삭제했다.
+
+## 0.3.0-SNAPSHOT | 2026-12-22 | #24
+
+- 새 DB에서 자유게시판 API가 500으로 실패하던 문제를 고쳤다. `Schema.sql`의 개편 전 `free_post`, `notice` 정의를 삭제해 [board.sql](src/main/resources/board.sql)의 정의로 만들어진다.
+
+## 0.3.0-SNAPSHOT | 2026-12-22 | #22
+
+- `Dockerfile`과 `docker-compose.yml`을 추가했다. `docker compose up --build -d`로 MySQL 8.4와 백엔드를 함께 띄운다. 값은 `.env`에서 읽는다([.env.example](.env.example)).
+
+## 0.3.0-SNAPSHOT | 2026-12-22 | #20
+
+- AI 길 추천 API `POST /api/ai/course-recommendations`를 추가했다. 그 시·도의 장소 추천 글을 후보로 SSAFY GMS(OpenAI `gpt-4.1-mini`)에 보내고, 후보에 없는 장소는 버린 뒤 이름과 좌표를 DB 값으로 채운다.
+- 환경 변수 `GMS_KEY`, `GMS_MODEL`을 추가했다. 키가 없으면 503 `AI_UNAVAILABLE`을 돌려준다.
+
 ## 0.3.0-SNAPSHOT | 2026-12-21 | #15
 
 - 자유게시판 목록(최신순)·본문·작성·수정·삭제 API를 추가했다. 목록은 시·도, 제목 검색, `mine`을 받는다.

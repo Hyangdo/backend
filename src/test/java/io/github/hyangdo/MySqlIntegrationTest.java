@@ -23,25 +23,25 @@ class MySqlIntegrationTest {
     @Test
     @Transactional
     @Sql(statements = """
-            INSERT INTO region (region_code, sido_name, sigungu_name, population, center_lat, center_lng)
-            VALUES ('47190', '경상북도', '구미시', 1, 36.1195, 128.3446)
-            ON DUPLICATE KEY UPDATE sigungu_name = '구미시';
+            INSERT INTO member (login_id, password_hash, nickname)
+            VALUES ('schema_probe', 'unused', '금오산지기')
+            ON DUPLICATE KEY UPDATE nickname = '금오산지기';
             """)
-    void readsRegionColumnsThroughXmlMapper(@Autowired SchemaProbeMapper mapper) {
-        RegionProbe result = mapper.readRegion("47190");
-        assertThat(result.getRegionCode()).isEqualTo("47190");
-        assertThat(result.getSigunguName()).isEqualTo("구미시");
+    void readsMemberColumnsThroughXmlMapper(@Autowired SchemaProbeMapper mapper) {
+        MemberProbe result = mapper.readMember("schema_probe");
+        assertThat(result.getLoginId()).isEqualTo("schema_probe");
+        assertThat(result.getPasswordHash()).isEqualTo("unused");
     }
 }
 
 @Mapper
 interface SchemaProbeMapper {
-    RegionProbe readRegion(String regionCode);
+    MemberProbe readMember(String loginId);
 }
 
 @Getter
 @Setter
-class RegionProbe {
-    private String regionCode;
-    private String sigunguName;
+class MemberProbe {
+    private String loginId;
+    private String passwordHash;
 }

@@ -13,7 +13,6 @@ public enum ErrorCode {
     LOGIN_FAILED(401, "아이디 또는 비밀번호를 확인해 주세요."),
     FORBIDDEN(403, "접근 권한이 없습니다."),
     NOT_FOUND(404, "요청한 대상을 찾을 수 없습니다."),
-    REGION_NOT_FOUND(404, "지역을 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(405, "지원하지 않는 요청 방식입니다."),
     NOT_ACCEPTABLE(406, "요청한 응답 형식을 지원하지 않습니다."),
     LOGIN_ID_TAKEN(409, "이미 사용 중인 아이디입니다."),

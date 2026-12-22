@@ -33,8 +33,6 @@ class ApiSecurityConfig {
                                 "/api/place-posts", "/api/place-posts/*",
                                 "/api/free-posts", "/api/free-posts/*", "/api/notices", "/api/notices/*").permitAll()
                         .requestMatchers("/api/notices", "/api/notices/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/regions", "/api/regions/sido",
-                                "/api/regions/resolve", "/api/public-places").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/members/check-id").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/members").permitAll()
                         .anyRequest().authenticated())

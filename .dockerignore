@@ -3,6 +3,5 @@ build/
 .idea/
 .vscode/
 *.iml
-data/
 .env
 .git/
