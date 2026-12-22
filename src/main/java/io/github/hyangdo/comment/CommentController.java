@@ -62,6 +62,18 @@ class CommentController {
         return new Created(service.create(Target.PLACE_POST, id, principal.getName(), body.content()));
     }
 
+    @GetMapping("/free-posts/{id}/comments")
+    PageResponse<Item> freePostComments(@PathVariable long id, Principal principal,
+                                        @Valid @ModelAttribute PageQuery page) {
+        return service.list(Target.FREE_POST, id, login(principal), page);
+    }
+
+    @PostMapping("/free-posts/{id}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    Created commentOnFreePost(@PathVariable long id, Principal principal, @Valid @RequestBody Body body) {
+        return new Created(service.create(Target.FREE_POST, id, principal.getName(), body.content()));
+    }
+
     @DeleteMapping("/comments/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@PathVariable long id, Principal principal) {

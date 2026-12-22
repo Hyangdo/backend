@@ -1,5 +1,20 @@
 # 백엔드 변경 이력
 
+## 0.3.0-SNAPSHOT | 2026-12-23 | #48
+
+- 자유게시판 글에 댓글을 달 수 있다. `GET·POST /api/free-posts/{id}/comments`를 추가했다. 요청·응답 형식과 규칙은 길·장소 추천 글의 후기와 같다(읽기는 누구나, 쓰기는 회원, 500자 이하). 지우기는 기존 `DELETE /api/comments/{id}`를 쓴다(작성자와 운영자).
+- 글이 지워지면 댓글도 함께 지워진다.
+- `comment.free_post_id` 컬럼을 추가했다. 기존 DB에는 아래 문장을 한 번 실행한다.
+
+```sql
+ALTER TABLE comment
+  ADD COLUMN free_post_id BIGINT NULL COMMENT '자유게시판 글의 댓글일 때' AFTER post_id,
+  ADD KEY idx_comment_free_post (free_post_id, created_at),
+  ADD CONSTRAINT fk_comment_free_post FOREIGN KEY (free_post_id) REFERENCES free_post (free_post_id) ON DELETE CASCADE;
+```
+
+- 예시 데이터에 자유게시판 댓글 3건을 넣었다. `dev/seed.sql`을 다시 실행하면 채워진다.
+
 ## 0.3.0-SNAPSHOT | 2026-12-22 | #46
 
 - 길 목록·상세·수정 응답의 `items[]`에 대표 사진 `imageUrl`을 추가했다. 좌표가 같은 장소 추천 글의 사진을 읽어 오며, 그런 글이 없거나 그 글에 사진이 없으면 생략한다. TourAPI를 더 부르지 않고 테이블도 바꾸지 않는다.

@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class CommentService {
-    enum Target { COURSE, PLACE_POST }
+    enum Target { COURSE, PLACE_POST, FREE_POST }
 
     private final CommentMapper mapper;
 
@@ -26,10 +26,11 @@ class CommentService {
         return member;
     }
 
-    /** 후기를 달 대상이 있고 볼 수 있는지 확인한다. 나만 보기인 남의 길은 없는 것으로 본다. */
+    /** 후기나 댓글을 달 대상이 있고 볼 수 있는지 확인한다. 나만 보기인 남의 길은 없는 것으로 본다. */
     private void requireVisible(Target target, long id, CommentMapper.Viewer member) {
-        if (target == Target.PLACE_POST) {
-            if (mapper.post(id) == 0) throw new ApiException(ErrorCode.NOT_FOUND);
+        if (target != Target.COURSE) {
+            int found = target == Target.PLACE_POST ? mapper.post(id) : mapper.freePost(id);
+            if (found == 0) throw new ApiException(ErrorCode.NOT_FOUND);
             return;
         }
         var course = mapper.course(id);
@@ -42,11 +43,17 @@ class CommentService {
     @Transactional(readOnly = true)
     public PageResponse<CommentController.Item> list(Target target, long id, String login, PageQuery page) {
         requireVisible(target, id, viewer(login));
-        boolean course = target == Target.COURSE;
-        long total = course ? mapper.countByCourse(id) : mapper.countByPost(id);
+        long total = switch (target) {
+            case COURSE -> mapper.countByCourse(id);
+            case PLACE_POST -> mapper.countByPost(id);
+            case FREE_POST -> mapper.countByFreePost(id);
+        };
         if (page.offset() >= total) return PageResponse.of(List.of(), page, total);
-        var rows = course ? mapper.listByCourse(id, page.size(), page.offset())
-                : mapper.listByPost(id, page.size(), page.offset());
+        var rows = switch (target) {
+            case COURSE -> mapper.listByCourse(id, page.size(), page.offset());
+            case PLACE_POST -> mapper.listByPost(id, page.size(), page.offset());
+            case FREE_POST -> mapper.listByFreePost(id, page.size(), page.offset());
+        };
         return PageResponse.of(rows.stream().map(CommentController.Item::of).toList(), page, total);
     }
 
@@ -55,8 +62,8 @@ class CommentService {
         var member = viewer(login);
         requireVisible(target, id, member);
         var key = new CommentMapper.GeneratedKey();
-        boolean course = target == Target.COURSE;
-        mapper.insert(member.memberId(), course ? id : null, course ? null : id, content.strip(), key);
+        mapper.insert(member.memberId(), target == Target.COURSE ? id : null,
+                target == Target.PLACE_POST ? id : null, target == Target.FREE_POST ? id : null, content.strip(), key);
         return key.commentId;
     }
 
