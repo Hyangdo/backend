@@ -54,4 +54,14 @@ class GmsCourseAiTest {
         assertThat(format.get("type")).isEqualTo("json_schema");
         assertThat(body.get("messages").toString()).contains("일차 수: 2", "걷기 편한 길", "금오산", "이전 추천", "구미역");
     }
+
+    @Test
+    void 초안_응답을_꺼내고_키가_없으면_호출하지_않는다() {
+        var draft = ai.parse("""
+                {"choices":[{"message":{"content":"{\\"title\\":\\"아침 국밥\\",\\"content\\":\\"든든합니다.\\"}"}}]}
+                """, PlaceDraftAi.Draft.class);
+        assertThat(draft).isEqualTo(new PlaceDraftAi.Draft("아침 국밥", "든든합니다."));
+        assertThatThrownBy(() -> ai.draft("FOOD", "역전 국밥", "양이 많다")).isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.AI_UNAVAILABLE);
+    }
 }

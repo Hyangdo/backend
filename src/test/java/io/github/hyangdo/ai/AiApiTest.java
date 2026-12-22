@@ -42,6 +42,7 @@ class AiApiTest {
     static final AtomicReference<CourseAi> FAKE = new AtomicReference<>();
     static final AtomicReference<List<CourseAi.Candidate>> SEEN = new AtomicReference<>();
     static final AtomicReference<List<CourseAi.Previous>> PREVIOUS = new AtomicReference<>();
+    static final AtomicReference<PlaceDraftAi> DRAFT = new AtomicReference<>();
 
     @TestConfiguration
     static class FakeAi {
@@ -53,6 +54,12 @@ class AiApiTest {
                 PREVIOUS.set(previous);
                 return FAKE.get().recommend(candidates, days, prompt, previous);
             };
+        }
+
+        @Bean
+        @Primary
+        PlaceDraftAi fakePlaceDraftAi() {
+            return (category, placeName, hint) -> DRAFT.get().draft(category, placeName, hint);
         }
     }
 
@@ -165,6 +172,33 @@ class AiApiTest {
         recommend(BODY.replace("\"days\":2", "\"days\":8")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("days"));
         mvc.perform(post("/api/ai/course-recommendations").contentType("application/json").content(BODY))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void 장소_추천_글_초안() throws Exception {
+        String body = "{\"category\":\"FOOD\",\"placeName\":\" 역전 국밥 \",\"hint\":\"아침 일찍 열고 양이 많다\"}";
+        DRAFT.set((category, placeName, hint) -> {
+            assertThat(category).isEqualTo("FOOD");
+            assertThat(placeName).isEqualTo("역전 국밥");
+            return new PlaceDraftAi.Draft(" 든든한 아침 국밥 ", "가".repeat(1200));
+        });
+        mvc.perform(post("/api/ai/place-post-drafts").with(user("tester")).contentType("application/json").content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("든든한 아침 국밥"))
+                .andExpect(jsonPath("$.content").value("가".repeat(1000)));
+
+        DRAFT.set((category, placeName, hint) -> new PlaceDraftAi.Draft("제목", " "));
+        mvc.perform(post("/api/ai/place-post-drafts").with(user("tester")).contentType("application/json").content(body))
+                .andExpect(status().isBadGateway()).andExpect(jsonPath("$.code").value("AI_BAD_RESPONSE"));
+
+        mvc.perform(post("/api/ai/place-post-drafts").with(user("tester")).contentType("application/json")
+                        .content(body.replace("FOOD", "HOTEL")))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors[0].field").value("category"));
+        mvc.perform(post("/api/ai/place-post-drafts").with(user("tester")).contentType("application/json")
+                        .content(body.replace("아침 일찍 열고 양이 많다", "가".repeat(201))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/ai/place-post-drafts").contentType("application/json").content(body))
                 .andExpect(status().isUnauthorized());
     }
 }

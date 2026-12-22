@@ -30,6 +30,18 @@ class AiController {
     record Item(int dayNo, int visitOrder, String placeName, BigDecimal lat, BigDecimal lng, String visitTime,
                 Integer stayMinutes, String memo) {}
 
+    record DraftRequest(
+            @NotNull @Pattern(regexp = "ATTRACTION|FOOD|SPECIALTY") String category,
+            @NotBlank @Size(max = 50) String placeName,
+            @NotBlank @Size(max = 200) String hint) {}
+
+    record DraftResponse(String title, String content) {}
+
+    @PostMapping("/place-post-drafts")
+    DraftResponse draft(@Valid @RequestBody DraftRequest request) {
+        return service.draft(request);
+    }
+
     @PostMapping("/course-recommendations")
     Response recommend(@Valid @RequestBody Request request) {
         return service.recommend(request);

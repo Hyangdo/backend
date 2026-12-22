@@ -20,6 +20,10 @@
                 AND EXISTS (SELECT 1 FROM course_like cl
                             WHERE cl.course_id = c.course_id AND cl.member_id = #{filter.liker})
             </if>
+            <if test="filter.placePostId != null">
+                AND EXISTS (SELECT 1 FROM course_item ci JOIN place_post pp ON pp.post_id = #{filter.placePostId}
+                            WHERE ci.course_id = c.course_id AND ci.lat = pp.lat AND ci.lng = pp.lng)
+            </if>
             <if test="filter.sidoCode != null">AND c.sido_code = #{filter.sidoCode}</if>
             <if test="filter.keyword != null">
                 AND (LOCATE(#{filter.keyword}, c.title) > 0 OR LOCATE(#{filter.keyword}, c.hashtags) > 0)

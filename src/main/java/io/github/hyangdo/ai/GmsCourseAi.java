@@ -18,7 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** SSAFY GMS를 거쳐 OpenAI Chat Completions를 호출한다. GMS는 요청 본문을 그대로 중계한다. */
 @Component
-class GmsCourseAi implements CourseAi {
+class GmsCourseAi implements CourseAi, PlaceDraftAi {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final String SYSTEM = """
             너는 한국 여행 길을 짜 주는 도우미다.
@@ -54,6 +54,23 @@ class GmsCourseAi implements CourseAi {
                                     "visitTime", Map.of("type", "string"),
                                     "stayMinutes", Map.of("type", "integer"))))));
 
+    private static final String DRAFT_SYSTEM = """
+            너는 한국의 지역 주민이 쓰는 장소 추천 글을 도와주는 도우미다.
+            사용자가 준 분류, 장소 이름, 특징만으로 추천 글의 제목과 소개 내용을 쓴다.
+            - 특징에 없는 사실(가격, 영업시간, 주소, 전화번호, 메뉴 이름, 수상 이력 등)은 지어내지 않는다.
+            - title은 한국어 25자 안팎으로, 장소 이름이나 특징이 드러나게 쓴다.
+            - content는 한국어 3~5문장으로, 다녀온 주민이 이웃에게 권하듯 담백하게 쓴다. 과장된 광고 문구는 쓰지 않는다.
+            """;
+    private static final Map<String, Object> DRAFT_SCHEMA = Map.of(
+            "type", "object",
+            "additionalProperties", false,
+            "required", List.of("title", "content"),
+            "properties", Map.of(
+                    "title", Map.of("type", "string"),
+                    "content", Map.of("type", "string")));
+    private static final Map<String, String> CATEGORY_NAMES =
+            Map.of("ATTRACTION", "명소", "FOOD", "맛집", "SPECIALTY", "특산물");
+
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     private final ObjectMapper json;
     private final String endpoint;
@@ -72,8 +89,20 @@ class GmsCourseAi implements CourseAi {
 
     @Override
     public Plan recommend(List<Candidate> candidates, int days, String prompt, List<Previous> previous) {
+        return parse(send(requestBody(candidates, days, prompt, previous)));
+    }
+
+    @Override
+    public Draft draft(String category, String placeName, String hint) {
+        String user = "분류: " + CATEGORY_NAMES.getOrDefault(category, category) + "\n장소 이름: " + placeName
+                + "\n특징: " + hint;
+        return parse(send(chatBody(DRAFT_SYSTEM, user, "place_post_draft", DRAFT_SCHEMA)), Draft.class);
+    }
+
+    /** GMS에 보내고 응답 본문을 돌려준다. 키가 없거나 연결에 실패하면 AI_UNAVAILABLE. */
+    private String send(Map<String, Object> chatBody) {
         if (key.isBlank()) throw new ApiException(ErrorCode.AI_UNAVAILABLE);
-        String body = json.writeValueAsString(requestBody(candidates, days, prompt, previous));
+        String body = json.writeValueAsString(chatBody);
         var request = HttpRequest.newBuilder(URI.create(endpoint)).timeout(TIMEOUT)
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + key)
@@ -89,29 +118,37 @@ class GmsCourseAi implements CourseAi {
             throw new ApiException(ErrorCode.AI_UNAVAILABLE);
         }
         if (response.statusCode() != 200) throw new ApiException(ErrorCode.AI_UNAVAILABLE);
-        return parse(response.body());
+        return response.body();
     }
 
     Map<String, Object> requestBody(List<Candidate> candidates, int days, String prompt, List<Previous> previous) {
         String user = "일차 수: " + days + "\n여행 조건: " + prompt
                 + (previous.isEmpty() ? "" : "\n이전 추천(JSON): " + json.writeValueAsString(previous))
                 + "\n후보 장소(JSON): " + json.writeValueAsString(candidates);
+        return chatBody(SYSTEM, user, "course_plan", SCHEMA);
+    }
+
+    private Map<String, Object> chatBody(String system, String user, String schemaName, Map<String, Object> schema) {
         return Map.of(
                 "model", model,
                 "temperature", 0.4,
                 "messages", List.of(
-                        Map.of("role", "system", "content", SYSTEM),
+                        Map.of("role", "system", "content", system),
                         Map.of("role", "user", "content", user)),
                 "response_format", Map.of("type", "json_schema", "json_schema",
-                        Map.of("name", "course_plan", "strict", true, "schema", SCHEMA)));
+                        Map.of("name", schemaName, "strict", true, "schema", schema)));
     }
 
     /** 응답 본문에서 AI가 쓴 JSON을 꺼낸다. 형식이 맞지 않으면 AI_BAD_RESPONSE. */
     Plan parse(String body) {
+        return parse(body, Plan.class);
+    }
+
+    <T> T parse(String body, Class<T> type) {
         try {
             String content = json.readTree(body).at("/choices/0/message/content").asString("");
             if (content.isBlank()) throw new ApiException(ErrorCode.AI_BAD_RESPONSE);
-            return json.readValue(content, Plan.class);
+            return json.readValue(content, type);
         } catch (JacksonException ex) {
             throw new ApiException(ErrorCode.AI_BAD_RESPONSE);
         }
