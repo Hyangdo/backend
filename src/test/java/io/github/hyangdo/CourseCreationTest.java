@@ -39,8 +39,9 @@ class CourseCreationTest {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         db.execute("CREATE TABLE member(member_id BIGINT PRIMARY KEY, login_id VARCHAR(30), status VARCHAR(20), nickname VARCHAR(30), role VARCHAR(10))");
         db.execute("INSERT INTO member VALUES(9,'tester','ACTIVE','작성자','USER')");
-        new ResourceDatabasePopulator(
-                new ClassPathResource("course.sql")).execute(db.getDataSource());
+        // 길의 장소는 좌표가 같은 장소 추천 글의 사진을 함께 읽는다.
+        new ResourceDatabasePopulator(new ClassPathResource("course.sql"),
+                new ClassPathResource("place_post.sql")).execute(db.getDataSource());
     }
 
     private ResultActions save(String body) throws Exception {

@@ -47,8 +47,9 @@
         <include refid="summary"/> WHERE c.course_id = #{id}
     </select>
     <select id="places" resultType="io.github.hyangdo.course.CourseMapper$Place">
-        SELECT course_id, day_no, visit_order, place_name, lat, lng, visit_time, stay_minutes, memo
-        FROM course_item WHERE course_id IN
+        SELECT course_id, day_no, visit_order, place_name, lat, lng, visit_time, stay_minutes, memo,
+               (SELECT MAX(pp.image_url) FROM place_post pp WHERE pp.lat = ci.lat AND pp.lng = ci.lng) AS image_url
+        FROM course_item ci WHERE course_id IN
         <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
         ORDER BY course_id, day_no, visit_order
     </select>

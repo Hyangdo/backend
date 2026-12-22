@@ -39,11 +39,12 @@ interface CourseMapper {
     record Row(long courseId, String title, String sidoCode, String hashtags, String visibility,
                int viewCount, long likeCount, long memberId, String nickname,
                LocalDateTime createdAt, LocalDateTime updatedAt) {}
+    /** imageUrl은 좌표가 같은 장소 추천 글의 대표 사진이다. 그런 글이 없으면 null. */
     record Place(long courseId, int dayNo, int visitOrder, String placeName, BigDecimal lat,
-                 BigDecimal lng, LocalTime visitTime, Integer stayMinutes, String memo) {
-        CourseRequest.Item item() {
-            return new CourseRequest.Item(dayNo, visitOrder, placeName, lat, lng,
-                    visitTime == null ? null : visitTime.toString(), stayMinutes, memo);
+                 BigDecimal lng, LocalTime visitTime, Integer stayMinutes, String memo, String imageUrl) {
+        CourseResponse.Item item() {
+            return new CourseResponse.Item(dayNo, visitOrder, placeName, lat, lng,
+                    visitTime == null ? null : visitTime.toString(), stayMinutes, memo, imageUrl);
         }
     }
     /** liker가 있으면 그 회원이 좋아요한 길만, placePostId가 있으면 그 글의 장소가 든 길만 */
