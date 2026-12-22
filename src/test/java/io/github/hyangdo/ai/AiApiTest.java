@@ -83,8 +83,8 @@ class AiApiTest {
     void 후보에_없는_장소와_중복은_버리고_DB_값으로_채운다() throws Exception {
         FAKE.set((candidates, days, prompt, previous) -> new CourseAi.Plan(" 이동이 짧도록 골랐습니다. ", " 부모님과 구미 이틀 ",
                 List.of("#부모님", "걷기 편한", "산책", "산책", "가".repeat(21), "맛집", "시장", "하나더", "여섯째"), List.of(
-                new CourseAi.Pick(3, 2, 5, "선물 사기 좋아요"),
-                new CourseAi.Pick(1, 1, 2, "걷기 편한 길"),
+                new CourseAi.Pick(3, 2, 5, "선물 사기 좋아요", "25:00", 0),
+                new CourseAi.Pick(1, 1, 2, "걷기 편한 길", "09:30", 90),
                 new CourseAi.Pick(99, 1, 1, "지어낸 장소"),
                 new CourseAi.Pick(4, 1, 3, "다른 시·도"),
                 new CourseAi.Pick(2, 1, 7, " "),
@@ -104,6 +104,10 @@ class AiApiTest {
                 .andExpect(jsonPath("$.items[0].placeName").value("금오산"))
                 .andExpect(jsonPath("$.items[0].lat").value(36.0937))
                 .andExpect(jsonPath("$.items[0].memo").value("걷기 편한 길"))
+                .andExpect(jsonPath("$.items[0].visitTime").value("09:30"))
+                .andExpect(jsonPath("$.items[0].stayMinutes").value(90))
+                .andExpect(jsonPath("$.items[2].visitTime").doesNotExist())
+                .andExpect(jsonPath("$.items[2].stayMinutes").doesNotExist())
                 .andExpect(jsonPath("$.items[1].visitOrder").value(2))
                 .andExpect(jsonPath("$.items[1].placeName").value("역전 국밥"))
                 .andExpect(jsonPath("$.items[1].memo").doesNotExist())
