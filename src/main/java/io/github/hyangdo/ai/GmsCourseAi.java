@@ -28,13 +28,18 @@ class GmsCourseAi implements CourseAi {
             - 한 장소는 한 번만 넣고, 하루에 2~5곳 정도로 이동 거리가 짧게 이어지도록 좌표를 참고한다.
             - reason은 그 장소를 고른 이유를 한국어 한 문장으로 쓴다.
             - comment는 전체 추천 이유를 한국어 2~3문장으로 쓴다.
+            - title은 이 길에 어울리는 제목을 한국어 20자 안팎으로 쓴다.
+            - hashtags는 길을 설명하는 낱말 2~4개를 공백과 # 없이 쓴다.
+            - '이전 추천'이 있으면 새로 짜지 말고 그 길을 여행 조건에 맞게 고친다. 조건과 상관없는 장소는 그대로 둔다.
             """;
     private static final Map<String, Object> SCHEMA = Map.of(
             "type", "object",
             "additionalProperties", false,
-            "required", List.of("comment", "items"),
+            "required", List.of("comment", "title", "hashtags", "items"),
             "properties", Map.of(
                     "comment", Map.of("type", "string"),
+                    "title", Map.of("type", "string"),
+                    "hashtags", Map.of("type", "array", "items", Map.of("type", "string")),
                     "items", Map.of("type", "array", "items", Map.of(
                             "type", "object",
                             "additionalProperties", false,
@@ -62,9 +67,9 @@ class GmsCourseAi implements CourseAi {
     }
 
     @Override
-    public Plan recommend(List<Candidate> candidates, int days, String prompt) {
+    public Plan recommend(List<Candidate> candidates, int days, String prompt, List<Previous> previous) {
         if (key.isBlank()) throw new ApiException(ErrorCode.AI_UNAVAILABLE);
-        String body = json.writeValueAsString(requestBody(candidates, days, prompt));
+        String body = json.writeValueAsString(requestBody(candidates, days, prompt, previous));
         var request = HttpRequest.newBuilder(URI.create(endpoint)).timeout(TIMEOUT)
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + key)
@@ -83,9 +88,10 @@ class GmsCourseAi implements CourseAi {
         return parse(response.body());
     }
 
-    Map<String, Object> requestBody(List<Candidate> candidates, int days, String prompt) {
-        String user = "일차 수: " + days + "\n여행 조건: " + prompt + "\n후보 장소(JSON): "
-                + json.writeValueAsString(candidates);
+    Map<String, Object> requestBody(List<Candidate> candidates, int days, String prompt, List<Previous> previous) {
+        String user = "일차 수: " + days + "\n여행 조건: " + prompt
+                + (previous.isEmpty() ? "" : "\n이전 추천(JSON): " + json.writeValueAsString(previous))
+                + "\n후보 장소(JSON): " + json.writeValueAsString(candidates);
         return Map.of(
                 "model", model,
                 "temperature", 0.4,

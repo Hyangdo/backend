@@ -18,6 +18,9 @@ class AiService {
     static final int MAX_PLACES = 30;
     private static final int SUMMARY_LENGTH = 100;
     private static final int MEMO_LENGTH = 500;
+    private static final int TITLE_LENGTH = 100;
+    private static final int MAX_HASHTAGS = 5;
+    private static final int HASHTAG_LENGTH = 20;
 
     private final AiMapper mapper;
     private final CourseAi ai;
@@ -35,12 +38,16 @@ class AiService {
         var candidates = places.stream().map(p -> new CourseAi.Candidate(p.postId(), p.title(), p.category(),
                 p.placeName(), p.lat().doubleValue(), p.lng().doubleValue(),
                 cut(p.content(), SUMMARY_LENGTH))).toList();
-        var plan = ai.recommend(candidates, days, request.prompt().strip());
+        var previous = request.previousItems() == null ? List.<CourseAi.Previous>of()
+                : request.previousItems().stream()
+                        .map(p -> new CourseAi.Previous(p.dayNo(), p.placeName().strip())).toList();
+        var plan = ai.recommend(candidates, days, request.prompt().strip(), previous);
 
         var items = toItems(plan, places, days);
         if (items.isEmpty()) throw new ApiException(ErrorCode.AI_BAD_RESPONSE);
         String comment = plan.comment() == null ? "" : plan.comment().strip();
-        return new AiController.Response(comment, items);
+        return new AiController.Response(comment, blankToNull(cut(plan.title(), TITLE_LENGTH)),
+                hashtags(plan.hashtags()), items);
     }
 
     /** 후보에 없는 식별자, 범위를 벗어난 일차, 중복을 버리고 이름과 좌표는 DB 값으로 채운다. */
@@ -68,6 +75,15 @@ class AiService {
                     blankToNull(cut(pick.reason(), MEMO_LENGTH))));
         }
         return items;
+    }
+
+    /** 길 등록 규칙(공백 없는 20자 이하, 5개 이하)에 맞는 태그만 남긴다. */
+    private static List<String> hashtags(List<String> tags) {
+        if (tags == null) return List.of();
+        return tags.stream().filter(java.util.Objects::nonNull)
+                .map(tag -> tag.strip().replaceFirst("^#+", ""))
+                .filter(tag -> !tag.isEmpty() && tag.length() <= HASHTAG_LENGTH && tag.matches("(?U)\\S+"))
+                .distinct().limit(MAX_HASHTAGS).toList();
     }
 
     private static String cut(String text, int max) {

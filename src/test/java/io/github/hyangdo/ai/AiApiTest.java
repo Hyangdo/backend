@@ -41,15 +41,17 @@ class AiApiTest {
     /** 테스트마다 AI가 할 일을 바꿔 끼운다. 받은 후보와 일차 수도 기록한다. */
     static final AtomicReference<CourseAi> FAKE = new AtomicReference<>();
     static final AtomicReference<List<CourseAi.Candidate>> SEEN = new AtomicReference<>();
+    static final AtomicReference<List<CourseAi.Previous>> PREVIOUS = new AtomicReference<>();
 
     @TestConfiguration
     static class FakeAi {
         @Bean
         @Primary
         CourseAi fakeCourseAi() {
-            return (candidates, days, prompt) -> {
+            return (candidates, days, prompt, previous) -> {
                 SEEN.set(candidates);
-                return FAKE.get().recommend(candidates, days, prompt);
+                PREVIOUS.set(previous);
+                return FAKE.get().recommend(candidates, days, prompt, previous);
             };
         }
     }
@@ -79,7 +81,8 @@ class AiApiTest {
 
     @Test
     void 후보에_없는_장소와_중복은_버리고_DB_값으로_채운다() throws Exception {
-        FAKE.set((candidates, days, prompt) -> new CourseAi.Plan(" 이동이 짧도록 골랐습니다. ", List.of(
+        FAKE.set((candidates, days, prompt, previous) -> new CourseAi.Plan(" 이동이 짧도록 골랐습니다. ", " 부모님과 구미 이틀 ",
+                List.of("#부모님", "걷기 편한", "산책", "산책", "가".repeat(21), "맛집", "시장", "하나더", "여섯째"), List.of(
                 new CourseAi.Pick(3, 2, 5, "선물 사기 좋아요"),
                 new CourseAi.Pick(1, 1, 2, "걷기 편한 길"),
                 new CourseAi.Pick(99, 1, 1, "지어낸 장소"),
@@ -90,6 +93,11 @@ class AiApiTest {
 
         recommend(BODY).andExpect(status().isOk())
                 .andExpect(jsonPath("$.comment").value("이동이 짧도록 골랐습니다."))
+                .andExpect(jsonPath("$.title").value("부모님과 구미 이틀"))
+                .andExpect(jsonPath("$.hashtags.length()").value(5))
+                .andExpect(jsonPath("$.hashtags[0]").value("부모님"))
+                .andExpect(jsonPath("$.hashtags[1]").value("산책"))
+                .andExpect(jsonPath("$.hashtags[4]").value("하나더"))
                 .andExpect(jsonPath("$.items.length()").value(3))
                 .andExpect(jsonPath("$.items[0].dayNo").value(1))
                 .andExpect(jsonPath("$.items[0].visitOrder").value(1))
@@ -108,15 +116,36 @@ class AiApiTest {
     }
 
     @Test
+    void 이전_추천을_AI에_넘기고_제안이_없으면_비운다() throws Exception {
+        FAKE.set((candidates, days, prompt, previous) -> new CourseAi.Plan("고쳤습니다.", " ", null,
+                List.of(new CourseAi.Pick(2, 1, 1, "맛집 위주"))));
+        recommend("""
+                {"sidoCode":"47","prompt":"맛집 위주로 바꿔 줘",
+                 "previousItems":[{"dayNo":1,"placeName":" 금오산 "},{"dayNo":1,"placeName":"구미 농협"}]}
+                """).andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").doesNotExist())
+                .andExpect(jsonPath("$.hashtags.length()").value(0))
+                .andExpect(jsonPath("$.items[0].placeName").value("역전 국밥"));
+        assertThat(PREVIOUS.get()).containsExactly(new CourseAi.Previous(1, "금오산"),
+                new CourseAi.Previous(1, "구미 농협"));
+
+        recommend(BODY).andExpect(status().isOk());
+        assertThat(PREVIOUS.get()).isEmpty();
+        recommend("""
+                {"sidoCode":"47","prompt":"조건","previousItems":[{"dayNo":9,"placeName":"금오산"}]}
+                """).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void 오류_코드() throws Exception {
         recommend(BODY.replace("47", "50")).andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("AI_NO_CANDIDATES"));
 
-        FAKE.set((candidates, days, prompt) -> new CourseAi.Plan("이유", List.of(new CourseAi.Pick(99, 1, 1, ""))));
+        FAKE.set((candidates, days, prompt, previous) -> new CourseAi.Plan("이유", null, null, List.of(new CourseAi.Pick(99, 1, 1, ""))));
         recommend(BODY).andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.code").value("AI_BAD_RESPONSE"));
 
-        FAKE.set((candidates, days, prompt) -> {
+        FAKE.set((candidates, days, prompt, previous) -> {
             throw new ApiException(ErrorCode.AI_UNAVAILABLE);
         });
         recommend(BODY).andExpect(status().isServiceUnavailable())
