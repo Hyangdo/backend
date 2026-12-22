@@ -56,12 +56,13 @@ class CourseService {
 
     @Transactional(readOnly = true)
     public PageResponse<CourseResponse> list(String login, PageQuery page, String sidoCode,
-                                              String keyword, String sort, boolean mine, boolean liked) {
+                                              String keyword, String sort, boolean mine, boolean liked,
+                                              Long placePostId) {
         var member = viewer(login);
         if ((mine || liked) && member == null) throw new ApiException(ErrorCode.UNAUTHORIZED);
         if (!List.of("latest", "score").contains(sort)) throw new ApiException(ErrorCode.INVALID_REQUEST);
         var filter = new CourseMapper.Filter(mine ? member.memberId() : null,
-                liked ? member.memberId() : null, sidoCode,
+                liked ? member.memberId() : null, placePostId, sidoCode,
                 keyword == null || keyword.isBlank() ? null : keyword.strip(), sort.equals("score"));
         long total = mapper.count(filter);
         if (page.offset() >= total) return PageResponse.of(List.of(), page, total);

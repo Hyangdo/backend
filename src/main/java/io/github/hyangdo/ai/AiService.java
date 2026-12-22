@@ -22,13 +22,25 @@ class AiService {
     private static final int MAX_HASHTAGS = 5;
     private static final int HASHTAG_LENGTH = 20;
     private static final int MAX_STAY_MINUTES = 600;
+    private static final int DRAFT_LENGTH = 1000;
 
     private final AiMapper mapper;
     private final CourseAi ai;
+    private final PlaceDraftAi draftAi;
 
-    AiService(AiMapper mapper, CourseAi ai) {
+    AiService(AiMapper mapper, CourseAi ai, PlaceDraftAi draftAi) {
         this.mapper = mapper;
         this.ai = ai;
+        this.draftAi = draftAi;
+    }
+
+    /** 장소 추천 글의 초안. 제목이나 내용이 비어 있으면 쓸 수 없는 응답으로 본다. */
+    AiController.DraftResponse draft(AiController.DraftRequest request) {
+        var draft = draftAi.draft(request.category(), request.placeName().strip(), request.hint().strip());
+        String title = draft == null ? null : blankToNull(cut(draft.title(), TITLE_LENGTH));
+        String content = draft == null ? null : blankToNull(cut(draft.content(), DRAFT_LENGTH));
+        if (title == null || content == null) throw new ApiException(ErrorCode.AI_BAD_RESPONSE);
+        return new AiController.DraftResponse(title, content);
     }
 
     AiController.Response recommend(AiController.Request request) {
