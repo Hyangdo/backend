@@ -46,7 +46,8 @@ interface CourseMapper {
                     visitTime == null ? null : visitTime.toString(), stayMinutes, memo);
         }
     }
-    record Filter(Long owner, String sidoCode, String keyword, boolean score) {}
+    /** liker가 있으면 그 회원이 좋아요한 길만 */
+    record Filter(Long owner, Long liker, String sidoCode, String keyword, boolean score) {}
     record Access(long memberId, String visibility) {}
     record Viewer(long memberId, String role) {}
 

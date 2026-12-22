@@ -13,6 +13,10 @@
     <sql id="filters">
         <where>
             <if test="filter.owner != null">p.member_id = #{filter.owner}</if>
+            <if test="filter.liker != null">
+                AND EXISTS (SELECT 1 FROM place_post_like pl
+                            WHERE pl.post_id = p.post_id AND pl.member_id = #{filter.liker})
+            </if>
             <if test="filter.sidoCode != null">AND p.sido_code = #{filter.sidoCode}</if>
             <if test="filter.category != null">AND p.category = #{filter.category}</if>
             <if test="filter.keyword != null">AND LOCATE(#{filter.keyword}, p.title) > 0</if>
