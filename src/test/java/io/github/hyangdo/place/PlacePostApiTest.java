@@ -4,6 +4,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -32,6 +35,16 @@ class PlacePostApiTest {
             """;
     @Autowired JdbcTemplate db;
     MockMvc mvc;
+
+    // TourAPI를 부르지 않는다. '사진없음'이 든 장소는 사진을 못 찾은 것으로 한다.
+    @TestConfiguration
+    static class Photos {
+        @Bean
+        @Primary
+        PlacePhotoFinder photoFinder() {
+            return (name, lat, lng) -> name.contains("사진없음") ? null : "https://img.test/" + name + ".jpg";
+        }
+    }
 
     @BeforeEach
     void setup(@Autowired WebApplicationContext context) {
@@ -116,6 +129,31 @@ class PlacePostApiTest {
                 .andExpect(jsonPath("$.totalCount").value(0));
         mvc.perform(get("/api/place-posts?liked=true").with(user("tester")))
                 .andExpect(jsonPath("$.totalCount").value(0));
+    }
+
+    @Test
+    void 대표_사진은_저장할_때_찾고_장소가_바뀔_때만_다시_찾는다() throws Exception {
+        save("tester", BODY).andExpect(status().isCreated());
+        save("tester", BODY.replace("\"금오산\"", "\"사진없음 국밥\"")).andExpect(status().isCreated());
+
+        mvc.perform(get("/api/place-posts/1")).andExpect(jsonPath("$.imageUrl").value("https://img.test/금오산.jpg"));
+        mvc.perform(get("/api/place-posts/2")).andExpect(jsonPath("$.imageUrl").doesNotExist());
+        mvc.perform(get("/api/place-posts"))
+                .andExpect(jsonPath("$.items[0].imageUrl").doesNotExist())
+                .andExpect(jsonPath("$.items[1].imageUrl").value("https://img.test/금오산.jpg"));
+
+        // 제목만 고치면 저장해 둔 사진을 그대로 둔다.
+        db.update("UPDATE place_post SET image_url='https://img.test/kept.jpg' WHERE post_id=1");
+        mvc.perform(put("/api/place-posts/1").with(user("tester")).contentType("application/json")
+                        .content(BODY.replace("금오산 올레길", "새 제목")))
+                .andExpect(jsonPath("$.imageUrl").value("https://img.test/kept.jpg"));
+        // 장소가 바뀌면 다시 찾는다. 못 찾으면 사진을 비운다.
+        mvc.perform(put("/api/place-posts/1").with(user("tester")).contentType("application/json")
+                        .content(BODY.replace("\"금오산\"", "\"금오지\"")))
+                .andExpect(jsonPath("$.imageUrl").value("https://img.test/금오지.jpg"));
+        mvc.perform(put("/api/place-posts/1").with(user("tester")).contentType("application/json")
+                        .content(BODY.replace("\"금오산\"", "\"사진없음 국밥\"")))
+                .andExpect(jsonPath("$.imageUrl").doesNotExist());
     }
 
     @Test

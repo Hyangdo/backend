@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="io.github.hyangdo.place.PlacePostMapper">
     <sql id="row">
-        SELECT p.post_id, p.title, p.category, p.sido_code, p.content, p.place_name, p.lat, p.lng,
+        SELECT p.post_id, p.title, p.category, p.sido_code, p.content, p.place_name, p.lat, p.lng, p.image_url,
                p.view_count, COALESCE(l.likes, 0) AS like_count, p.member_id,
                CASE WHEN m.status = 'WITHDRAWN' THEN '탈퇴한 회원' ELSE m.nickname END AS nickname,
                p.created_at, p.updated_at

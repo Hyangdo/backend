@@ -27,3 +27,7 @@ hyangdo:
     key: ${GMS_KEY:}
     model: ${GMS_MODEL:gpt-4.1-mini}
     endpoint: ${GMS_ENDPOINT:https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions}
+  tour:
+    # 한국관광공사 TourAPI 인증키(공공데이터포털). 비어 있으면 장소 추천 글의 대표 사진을 찾지 않는다.
+    key: ${TOUR_API_KEY:}
+    endpoint: ${TOUR_API_ENDPOINT:https://apis.data.go.kr/B551011/KorService2}

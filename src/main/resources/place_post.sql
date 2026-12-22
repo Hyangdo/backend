@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS place_post (
   place_name VARCHAR(50)  NOT NULL COMMENT '특산물은 판매처 이름',
   lat        DECIMAL(9,6) NOT NULL,
   lng        DECIMAL(9,6) NOT NULL,
+  image_url  VARCHAR(500) NULL COMMENT '대표 사진 주소. 저장할 때 한국관광공사 TourAPI에서 찾는다',
   view_count INT          NOT NULL DEFAULT 0,
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

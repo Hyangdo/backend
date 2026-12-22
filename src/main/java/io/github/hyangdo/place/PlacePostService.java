@@ -14,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 class PlacePostService {
     private static final List<String> CATEGORIES = List.of("ATTRACTION", "FOOD", "SPECIALTY");
     private final PlacePostMapper mapper;
+    private final PlacePhotoFinder photos;
 
-    PlacePostService(PlacePostMapper mapper) {
+    PlacePostService(PlacePostMapper mapper, PlacePhotoFinder photos) {
         this.mapper = mapper;
+        this.photos = photos;
     }
 
     private PlacePostMapper.Viewer viewer(String login) {
@@ -28,8 +30,11 @@ class PlacePostService {
 
     @Transactional
     public long create(String login, PlacePostRequest request) {
+        var member = viewer(login);
+        // 대표 사진은 저장할 때 한 번만 찾는다. 못 찾아도 글은 저장한다.
+        String imageUrl = photos.find(request.placeName(), request.lat(), request.lng());
         var key = new PlacePostMapper.GeneratedKey();
-        mapper.insert(viewer(login).memberId(), request, key);
+        mapper.insert(member.memberId(), request, imageUrl, key);
         return key.postId;
     }
 
@@ -76,8 +81,14 @@ class PlacePostService {
 
     @Transactional
     public PlacePostResponse update(long id, String login, PlacePostRequest request) {
+        // 장소가 그대로면 사진도 그대로 둔다. 바깥 API는 글을 잠그기 전에 부른다.
+        var before = mapper.detail(id);
+        boolean samePlace = before != null && before.placeName().equals(request.placeName())
+                && before.lat().compareTo(request.lat()) == 0 && before.lng().compareTo(request.lng()) == 0;
+        String imageUrl = before == null ? null
+                : samePlace ? before.imageUrl() : photos.find(request.placeName(), request.lat(), request.lng());
         var member = authorize(id, login, Action.EDIT);
-        mapper.update(id, request);
+        mapper.update(id, request, imageUrl);
         return response(id, member);
     }
 

@@ -36,6 +36,7 @@ services:
       JWT_EXPIRY: ${JWT_EXPIRY:-2h}
       GMS_KEY: ${GMS_KEY:-}
       GMS_MODEL: ${GMS_MODEL:-gpt-4.1-mini}
+      TOUR_API_KEY: ${TOUR_API_KEY:-}
       TZ: Asia/Seoul
     ports:
       - "${BACKEND_PORT:-8080}:8080"
