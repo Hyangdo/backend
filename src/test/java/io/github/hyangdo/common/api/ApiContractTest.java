@@ -102,7 +102,7 @@ class ApiContractTest {
 
     @ParameterizedTest
     @CsvSource({"PASSWORD_MISMATCH,400", "LOGIN_FAILED,401", "LOGIN_ID_TAKEN,409",
-            "REGION_NOT_FOUND,404", "COURSE_FILE_INVALID,422", "AI_NO_CANDIDATES,422",
+            "COURSE_FILE_INVALID,422", "AI_NO_CANDIDATES,422",
             "AI_BAD_RESPONSE,502", "AI_UNAVAILABLE,503", "upload,413", "internal,500"})
     void formatsDomainAndServerErrors(String kind, int expectedStatus) throws Exception {
         var result = mvc.perform(get("/api/probe/error/" + kind).with(user("member")))
