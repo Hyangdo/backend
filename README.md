@@ -2,6 +2,16 @@
 
 JDK 25와 MySQL 8.4 기준이다. 프로젝트의 Gradle Wrapper를 사용한다.
 
+## Docker로 실행
+
+MySQL과 백엔드를 한 번에 띄운다. Docker와 Docker Compose만 있으면 된다.
+
+1. `.env.example`을 `.env`로 복사하고 `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `JWT_SECRET`을 채운다. AI 길 추천을 쓰려면 `GMS_KEY`도 채운다. `.env`는 커밋하지 않는다.
+2. `docker compose up --build -d`를 실행한다. DB가 준비되면 백엔드가 뜨고, 없는 테이블을 만든다.
+3. 백엔드는 `http://localhost:8080`, MySQL은 `localhost:3306`(`DB_PORT`로 변경)이다. 프론트엔드 개발 서버는 `/api`를 `localhost:8080`으로 넘긴다.
+
+코드를 바꾼 뒤에는 `docker compose up --build -d`로 다시 빌드한다. `docker compose down`은 데이터를 남기고, `docker compose down -v`는 DB 데이터까지 지운다. 로그는 `docker compose logs -f backend`로 본다.
+
 ## 로컬 DB 연결
 
 1. MySQL에서 `CREATE DATABASE IF NOT EXISTS hyangdo CHARACTER SET utf8mb4;`를 실행한다.

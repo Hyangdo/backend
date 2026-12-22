@@ -1,0 +1,44 @@
+# MySQL과 백엔드를 함께 띄운다. 값은 같은 폴더의 .env에서 읽는다(.env.example 참고).
+name: hyangdo
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: hyangdo
+      MYSQL_USER: ${DB_USERNAME:-hyangdo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD를 .env에 지정하세요}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD를 .env에 지정하세요}
+      TZ: Asia/Seoul
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/hyangdo
+      DB_USERNAME: ${DB_USERNAME:-hyangdo}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # 테이블은 CREATE TABLE IF NOT EXISTS라 매번 실행해도 기존 데이터는 그대로다.
+      DB_INIT_MODE: ${DB_INIT_MODE:-always}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET을 .env에 지정하세요}
+      JWT_EXPIRY: ${JWT_EXPIRY:-2h}
+      GMS_KEY: ${GMS_KEY:-}
+      GMS_MODEL: ${GMS_MODEL:-gpt-4.1-mini}
+      TZ: Asia/Seoul
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+volumes:
+  db-data:
