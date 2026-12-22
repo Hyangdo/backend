@@ -32,6 +32,9 @@ interface CommentMapper {
     @Select("SELECT COUNT(*) FROM place_post WHERE post_id = #{id}")
     int post(long id);
 
+    @Select("SELECT COUNT(*) FROM free_post WHERE free_post_id = #{id}")
+    int freePost(long id);
+
     @Select(ROW + " WHERE c.course_id = #{id}" + ORDER)
     List<Row> listByCourse(@Param("id") long id, @Param("size") int size, @Param("offset") long offset);
 
@@ -44,14 +47,21 @@ interface CommentMapper {
     @Select("SELECT COUNT(*) FROM comment WHERE post_id = #{id}")
     long countByPost(long id);
 
-    // courseId와 postId 중 하나만 넘긴다.
+    @Select(ROW + " WHERE c.free_post_id = #{id}" + ORDER)
+    List<Row> listByFreePost(@Param("id") long id, @Param("size") int size, @Param("offset") long offset);
+
+    @Select("SELECT COUNT(*) FROM comment WHERE free_post_id = #{id}")
+    long countByFreePost(long id);
+
+    // courseId, postId, freePostId 중 하나만 넘긴다.
     @Insert("""
-            INSERT INTO comment(member_id, course_id, post_id, content)
-            VALUES (#{memberId}, #{courseId}, #{postId}, #{content})
+            INSERT INTO comment(member_id, course_id, post_id, free_post_id, content)
+            VALUES (#{memberId}, #{courseId}, #{postId}, #{freePostId}, #{content})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "key.commentId", keyColumn = "comment_id")
     void insert(@Param("memberId") long memberId, @Param("courseId") Long courseId, @Param("postId") Long postId,
-                @Param("content") String content, @Param("key") GeneratedKey key);
+                @Param("freePostId") Long freePostId, @Param("content") String content,
+                @Param("key") GeneratedKey key);
 
     @Select("SELECT member_id FROM comment WHERE comment_id = #{id}")
     Long author(long id);

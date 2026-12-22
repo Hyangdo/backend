@@ -35,10 +35,12 @@ class CommentApiTest {
         db.execute("CREATE TABLE member(member_id BIGINT PRIMARY KEY, login_id VARCHAR(30), status VARCHAR(20), nickname VARCHAR(30), role VARCHAR(10))");
         db.execute("INSERT INTO member VALUES(1,'tester','ACTIVE','작성자','USER'),(2,'reader','ACTIVE','독자','USER'),(3,'admin','ACTIVE','관리자','ADMIN')");
         var populator = new ResourceDatabasePopulator(new ClassPathResource("course.sql"),
-                new ClassPathResource("place_post.sql"), new ClassPathResource("comment.sql"));
+                new ClassPathResource("place_post.sql"), new ClassPathResource("board.sql"),
+                new ClassPathResource("comment.sql"));
         populator.execute(db.getDataSource());
         db.execute("INSERT INTO course(course_id, member_id, sido_code, title, visibility) VALUES (1, 1, '47', '구미 산책', 'PUBLIC'), (2, 1, '47', '비밀 길', 'PRIVATE')");
         db.execute("INSERT INTO place_post(post_id, member_id, sido_code, category, title, content, place_name, lat, lng) VALUES (1, 1, '47', 'FOOD', '국밥', '든든', '역전 국밥', 36.1, 128.3)");
+        db.execute("INSERT INTO free_post(free_post_id, member_id, sido_code, title, content) VALUES (1, 1, '47', '주차 질문', '자리가 있을까요?')");
     }
 
     private ResultActions write(String login, String path, String content) throws Exception {
@@ -68,6 +70,28 @@ class CommentApiTest {
         db.update("UPDATE member SET status='WITHDRAWN' WHERE member_id=2");
         mvc.perform(get("/api/place-posts/1/comments"))
                 .andExpect(jsonPath("$.items[0].author.nickname").value("탈퇴한 회원"));
+    }
+
+    @Test
+    void 자유게시판_글에_댓글을_쓰고_읽고_글이_지워지면_함께_지워진다() throws Exception {
+        mvc.perform(post("/api/free-posts/1/comments").contentType("application/json").content("{\"content\":\"댓글\"}"))
+                .andExpect(status().isUnauthorized());
+        write("reader", "/api/free-posts/1/comments", " 오전에는 자리 있어요 ").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.commentId").value(1));
+        write("reader", "/api/courses/1/comments", "길 후기").andExpect(status().isCreated());
+        write("reader", "/api/free-posts/9/comments", "댓글").andExpect(status().isNotFound());
+        mvc.perform(get("/api/free-posts/9/comments")).andExpect(status().isNotFound());
+
+        // 방문자도 읽는다. 다른 대상의 후기는 섞이지 않는다.
+        mvc.perform(get("/api/free-posts/1/comments")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalCount").value(1))
+                .andExpect(jsonPath("$.items[0].content").value("오전에는 자리 있어요"))
+                .andExpect(jsonPath("$.items[0].author.nickname").value("독자"));
+        mvc.perform(get("/api/courses/1/comments")).andExpect(jsonPath("$.totalCount").value(1));
+
+        mvc.perform(delete("/api/comments/1").with(user("tester"))).andExpect(status().isForbidden());
+        db.update("DELETE FROM free_post WHERE free_post_id=1");
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM comment", Integer.class)).isEqualTo(1);
     }
 
     @Test
