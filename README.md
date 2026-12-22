@@ -14,7 +14,7 @@ MySQL과 백엔드를 한 번에 띄운다. Docker와 Docker Compose만 있으�
 
 ### 예시 데이터
 
-시연이나 개발용으로 예시 회원 6명, 17개 시·도의 장소 추천 글 42건, 길 7개, 좋아요, 자유게시판 글, 공지를 넣을 수 있다. 여러 번 실행해도 결과가 같다.
+시연이나 개발용으로 예시 회원 6명, 17개 시·도의 장소 추천 글 42건, 길 7개, 좋아요, 후기, 자유게시판 글, 공지를 넣을 수 있다. 여러 번 실행해도 결과가 같다.
 
 ```sh
 docker compose exec -T db sh -c 'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" hyangdo' < dev/seed.sql
