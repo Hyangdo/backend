@@ -33,8 +33,9 @@ class PlacePostController {
     PageResponse<PlacePostResponse> list(Principal principal, @Valid @ModelAttribute PageQuery page,
             @RequestParam(required = false) String sidoCode, @RequestParam(required = false) String category,
             @RequestParam(required = false) String keyword, @RequestParam(defaultValue = "latest") String sort,
-            @RequestParam(defaultValue = "false") boolean mine) {
-        return service.list(login(principal), page, sidoCode, category, keyword, sort, mine);
+            @RequestParam(defaultValue = "false") boolean mine,
+            @RequestParam(defaultValue = "false") boolean liked) {
+        return service.list(login(principal), page, sidoCode, category, keyword, sort, mine, liked);
     }
 
     @GetMapping("/{id}")

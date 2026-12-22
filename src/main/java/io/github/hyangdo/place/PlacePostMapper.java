@@ -11,7 +11,8 @@ interface PlacePostMapper {
     record Row(long postId, String title, String category, String sidoCode, String content, String placeName,
                BigDecimal lat, BigDecimal lng, int viewCount, long likeCount, long memberId, String nickname,
                LocalDateTime createdAt, LocalDateTime updatedAt) {}
-    record Filter(Long owner, String sidoCode, String category, String keyword, boolean score) {}
+    /** liker가 있으면 그 회원이 좋아요한 글만 */
+    record Filter(Long owner, Long liker, String sidoCode, String category, String keyword, boolean score) {}
     record Viewer(long memberId, String role) {}
 
     class GeneratedKey {

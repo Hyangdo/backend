@@ -34,12 +34,13 @@ class PlacePostService {
 
     @Transactional(readOnly = true)
     public PageResponse<PlacePostResponse> list(String login, PageQuery page, String sidoCode, String category,
-                                                String keyword, String sort, boolean mine) {
+                                                String keyword, String sort, boolean mine, boolean liked) {
         var member = viewer(login);
-        if (mine && member == null) throw new ApiException(ErrorCode.UNAUTHORIZED);
+        if ((mine || liked) && member == null) throw new ApiException(ErrorCode.UNAUTHORIZED);
         if (!List.of("latest", "score").contains(sort)) throw new ApiException(ErrorCode.INVALID_REQUEST);
         if (category != null && !CATEGORIES.contains(category)) throw new ApiException(ErrorCode.INVALID_REQUEST);
-        var filter = new PlacePostMapper.Filter(mine ? member.memberId() : null, sidoCode, category,
+        var filter = new PlacePostMapper.Filter(mine ? member.memberId() : null,
+                liked ? member.memberId() : null, sidoCode, category,
                 keyword == null || keyword.isBlank() ? null : keyword.strip(), sort.equals("score"));
         long total = mapper.count(filter);
         if (page.offset() >= total) return PageResponse.of(List.of(), page, total);

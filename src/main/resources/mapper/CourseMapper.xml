@@ -16,6 +16,10 @@
                 <when test="filter.owner != null">c.member_id = #{filter.owner}</when>
                 <otherwise>c.visibility = 'PUBLIC'</otherwise>
             </choose>
+            <if test="filter.liker != null">
+                AND EXISTS (SELECT 1 FROM course_like cl
+                            WHERE cl.course_id = c.course_id AND cl.member_id = #{filter.liker})
+            </if>
             <if test="filter.sidoCode != null">AND c.sido_code = #{filter.sidoCode}</if>
             <if test="filter.keyword != null">
                 AND (LOCATE(#{filter.keyword}, c.title) > 0 OR LOCATE(#{filter.keyword}, c.hashtags) > 0)

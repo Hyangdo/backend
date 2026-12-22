@@ -103,6 +103,15 @@ class PlacePostApiTest {
                 .andExpect(jsonPath("$.items[1].postId").value(3));
         mvc.perform(get("/api/place-posts?sort=score&size=3&sidoCode=11"))
                 .andExpect(jsonPath("$.totalCount").value(1));
+
+        // 내가 좋아요한 글만. 다른 조건과 함께 쓸 수 있다.
+        mvc.perform(get("/api/place-posts?liked=true")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/place-posts?liked=true").with(user("reader")))
+                .andExpect(jsonPath("$.totalCount").value(1)).andExpect(jsonPath("$.items[0].postId").value(1));
+        mvc.perform(get("/api/place-posts?liked=true&category=FOOD").with(user("reader")))
+                .andExpect(jsonPath("$.totalCount").value(0));
+        mvc.perform(get("/api/place-posts?liked=true").with(user("tester")))
+                .andExpect(jsonPath("$.totalCount").value(0));
     }
 
     @Test

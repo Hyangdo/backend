@@ -28,8 +28,10 @@ class CourseController {
     @GetMapping
     PageResponse<CourseResponse> list(Principal principal, @Valid @ModelAttribute PageQuery page,
             @RequestParam(required = false) String sidoCode, @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "latest") String sort, @RequestParam(defaultValue = "false") boolean mine) {
-        return service.list(principal == null ? null : principal.getName(), page, sidoCode, keyword, sort, mine);
+            @RequestParam(defaultValue = "latest") String sort, @RequestParam(defaultValue = "false") boolean mine,
+            @RequestParam(defaultValue = "false") boolean liked) {
+        return service.list(principal == null ? null : principal.getName(), page, sidoCode, keyword, sort, mine,
+                liked);
     }
 
     @GetMapping("/{id}")
