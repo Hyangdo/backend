@@ -6,6 +6,7 @@ import io.github.hyangdo.common.api.ApiException;
 import io.github.hyangdo.common.api.ErrorCode;
 import io.github.hyangdo.common.api.PageQuery;
 import io.github.hyangdo.common.api.PageResponse;
+import io.github.hyangdo.common.api.SidoCodes;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +37,7 @@ class FreePostService {
                                                boolean mine) {
         var member = viewer(login);
         if (mine && member == null) throw new ApiException(ErrorCode.UNAUTHORIZED);
-        var filter = new FreePostMapper.Filter(mine ? member.memberId() : null, sidoCode,
+        var filter = new FreePostMapper.Filter(mine ? member.memberId() : null, SidoCodes.parse(sidoCode),
                 keyword == null || keyword.isBlank() ? null : keyword.strip());
         long total = mapper.count(filter);
         if (page.offset() >= total) return PageResponse.of(List.of(), page, total);

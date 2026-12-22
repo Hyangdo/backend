@@ -121,6 +121,8 @@ class CourseCreationTest {
         mvc.perform(get("/api/courses?sort=score&size=1&page=2"))
                 .andExpect(jsonPath("$.items[0].courseId").value(3));
         mvc.perform(get("/api/courses?keyword=산책&sidoCode=47")).andExpect(jsonPath("$.totalCount").value(0));
+        mvc.perform(get("/api/courses?keyword=산책&sidoCode=47,11")).andExpect(jsonPath("$.totalCount").value(1));
+        mvc.perform(get("/api/courses?sidoCode=4")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/courses?mine=true").with(user("reader"))).andExpect(jsonPath("$.totalCount").value(0));
 
         // 내가 좋아요한 길만. 좋아요한 뒤 나만 보기로 바뀐 남의 길은 나오지 않는다.

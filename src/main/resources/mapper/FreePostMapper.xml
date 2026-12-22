@@ -10,7 +10,10 @@
     <sql id="filters">
         <where>
             <if test="filter.owner != null">f.member_id = #{filter.owner}</if>
-            <if test="filter.sidoCode != null">AND f.sido_code = #{filter.sidoCode}</if>
+            <if test="filter.sidoCodes != null">
+                AND f.sido_code IN
+                <foreach collection="filter.sidoCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+            </if>
             <if test="filter.keyword != null">AND LOCATE(#{filter.keyword}, f.title) > 0</if>
         </where>
     </sql>

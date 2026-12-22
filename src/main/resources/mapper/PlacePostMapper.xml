@@ -17,7 +17,10 @@
                 AND EXISTS (SELECT 1 FROM place_post_like pl
                             WHERE pl.post_id = p.post_id AND pl.member_id = #{filter.liker})
             </if>
-            <if test="filter.sidoCode != null">AND p.sido_code = #{filter.sidoCode}</if>
+            <if test="filter.sidoCodes != null">
+                AND p.sido_code IN
+                <foreach collection="filter.sidoCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+            </if>
             <if test="filter.category != null">AND p.category = #{filter.category}</if>
             <if test="filter.keyword != null">AND LOCATE(#{filter.keyword}, p.title) > 0</if>
         </where>
