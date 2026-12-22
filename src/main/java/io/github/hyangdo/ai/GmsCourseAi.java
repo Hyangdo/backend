@@ -27,6 +27,8 @@ class GmsCourseAi implements CourseAi {
             - dayNo는 1부터 일차 수까지, visitOrder는 일차마다 1부터 방문 순서대로 매긴다.
             - 한 장소는 한 번만 넣고, 하루에 2~5곳 정도로 이동 거리가 짧게 이어지도록 좌표를 참고한다.
             - reason은 그 장소를 고른 이유를 한국어 한 문장으로 쓴다.
+            - visitTime은 그 장소에 도착하는 시각을 24시간제 HH:mm으로 쓴다. 하루는 보통 09:00~20:00 사이로 잡고, 앞 장소에 머무는 시간과 이동 시간을 더해 순서대로 늦어지게 한다. 맛집은 식사 시간대에 둔다.
+            - stayMinutes는 그 장소에 머무는 시간을 분으로 쓴다. 보통 30~150 사이다.
             - comment는 전체 추천 이유를 한국어 2~3문장으로 쓴다.
             - title은 이 길에 어울리는 제목을 한국어 20자 안팎으로 쓴다.
             - hashtags는 길을 설명하는 낱말 2~4개를 공백과 # 없이 쓴다.
@@ -43,12 +45,14 @@ class GmsCourseAi implements CourseAi {
                     "items", Map.of("type", "array", "items", Map.of(
                             "type", "object",
                             "additionalProperties", false,
-                            "required", List.of("id", "dayNo", "visitOrder", "reason"),
+                            "required", List.of("id", "dayNo", "visitOrder", "reason", "visitTime", "stayMinutes"),
                             "properties", Map.of(
                                     "id", Map.of("type", "integer"),
                                     "dayNo", Map.of("type", "integer"),
                                     "visitOrder", Map.of("type", "integer"),
-                                    "reason", Map.of("type", "string"))))));
+                                    "reason", Map.of("type", "string"),
+                                    "visitTime", Map.of("type", "string"),
+                                    "stayMinutes", Map.of("type", "integer"))))));
 
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     private final ObjectMapper json;

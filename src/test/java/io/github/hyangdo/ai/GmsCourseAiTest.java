@@ -19,13 +19,13 @@ class GmsCourseAiTest {
     void 응답_본문에서_AI가_쓴_JSON을_꺼낸다() {
         String body = """
                 {"choices":[{"message":{"role":"assistant","content":
-                  "{\\"comment\\":\\"가깝게 묶었습니다.\\",\\"title\\":\\"구미 하루\\",\\"hashtags\\":[\\"산책\\"],\\"items\\":[{\\"id\\":3,\\"dayNo\\":1,\\"visitOrder\\":1,\\"reason\\":\\"전망\\"}]}"}}]}
+                  "{\\"comment\\":\\"가깝게 묶었습니다.\\",\\"title\\":\\"구미 하루\\",\\"hashtags\\":[\\"산책\\"],\\"items\\":[{\\"id\\":3,\\"dayNo\\":1,\\"visitOrder\\":1,\\"reason\\":\\"전망\\",\\"visitTime\\":\\"10:00\\",\\"stayMinutes\\":60}]}"}}]}
                 """;
         var plan = ai.parse(body);
         assertThat(plan.comment()).isEqualTo("가깝게 묶었습니다.");
         assertThat(plan.title()).isEqualTo("구미 하루");
         assertThat(plan.hashtags()).containsExactly("산책");
-        assertThat(plan.items()).containsExactly(new CourseAi.Pick(3, 1, 1, "전망"));
+        assertThat(plan.items()).containsExactly(new CourseAi.Pick(3, 1, 1, "전망", "10:00", 60));
     }
 
     @Test

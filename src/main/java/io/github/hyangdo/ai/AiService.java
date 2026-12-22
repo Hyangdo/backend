@@ -21,6 +21,7 @@ class AiService {
     private static final int TITLE_LENGTH = 100;
     private static final int MAX_HASHTAGS = 5;
     private static final int HASHTAG_LENGTH = 20;
+    private static final int MAX_STAY_MINUTES = 600;
 
     private final AiMapper mapper;
     private final CourseAi ai;
@@ -71,7 +72,8 @@ class AiService {
             order = pick.dayNo() == day ? order + 1 : 1;
             day = pick.dayNo();
             var place = byId.get(pick.id());
-            items.add(new AiController.Item(day, order, place.placeName(), place.lat(), place.lng(), null, null,
+            items.add(new AiController.Item(day, order, place.placeName(), place.lat(), place.lng(),
+                    visitTime(pick.visitTime()), stayMinutes(pick.stayMinutes()),
                     blankToNull(cut(pick.reason(), MEMO_LENGTH))));
         }
         return items;
@@ -84,6 +86,15 @@ class AiService {
                 .map(tag -> tag.strip().replaceFirst("^#+", ""))
                 .filter(tag -> !tag.isEmpty() && tag.length() <= HASHTAG_LENGTH && tag.matches("(?U)\\S+"))
                 .distinct().limit(MAX_HASHTAGS).toList();
+    }
+
+    /** HH:mm 형식만 받는다. */
+    private static String visitTime(String time) {
+        return time != null && time.strip().matches("([01][0-9]|2[0-3]):[0-5][0-9]") ? time.strip() : null;
+    }
+
+    private static Integer stayMinutes(Integer minutes) {
+        return minutes != null && minutes >= 1 && minutes <= MAX_STAY_MINUTES ? minutes : null;
     }
 
     private static String cut(String text, int max) {

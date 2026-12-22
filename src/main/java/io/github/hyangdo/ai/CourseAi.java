@@ -17,5 +17,10 @@ interface CourseAi {
     /** AI가 고른 결과. id는 후보의 식별자다. title과 hashtags는 제안이라 없을 수 있다. */
     record Plan(String comment, String title, List<String> hashtags, List<Pick> items) {}
 
-    record Pick(long id, int dayNo, int visitOrder, String reason) {}
+    /** visitTime(HH:mm)과 stayMinutes(분)는 제안이라 없거나 형식이 틀릴 수 있다. */
+    record Pick(long id, int dayNo, int visitOrder, String reason, String visitTime, Integer stayMinutes) {
+        Pick(long id, int dayNo, int visitOrder, String reason) {
+            this(id, dayNo, visitOrder, reason, null, null);
+        }
+    }
 }
