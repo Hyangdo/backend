@@ -63,4 +63,17 @@ class CourseByPlaceTest {
         mvc.perform(get("/api/courses?placePostId=9")).andExpect(jsonPath("$.totalCount").value(0));
         mvc.perform(get("/api/courses")).andExpect(jsonPath("$.totalCount").value(3));
     }
+
+    @Test
+    void 길의_장소는_좌표가_같은_장소_추천_글의_대표_사진을_준다() throws Exception {
+        db.update("UPDATE place_post SET image_url='https://img.test/geumo.jpg' WHERE post_id=1");
+
+        // 2번 길: 1일차 역전 국밥(사진 없는 글), 2일차 금오산 정상(이름은 달라도 좌표가 같다)
+        mvc.perform(get("/api/courses/2")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].imageUrl").doesNotExist())
+                .andExpect(jsonPath("$.items[1].imageUrl").value("https://img.test/geumo.jpg"));
+        mvc.perform(get("/api/courses?placePostId=1&sort=score"))
+                .andExpect(jsonPath("$.items[0].items[1].imageUrl").value("https://img.test/geumo.jpg"))
+                .andExpect(jsonPath("$.items[1].items[0].imageUrl").value("https://img.test/geumo.jpg"));
+    }
 }
