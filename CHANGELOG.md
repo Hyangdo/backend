@@ -1,5 +1,9 @@
 # 백엔드 변경 이력
 
+## 0.3.0-SNAPSHOT | 2026-12-22 | #28
+
+- 시연과 개발용 예시 데이터 [dev/seed.sql](dev/seed.sql)을 추가했다. 애플리케이션이 자동으로 실행하지 않는다. 넣는 방법은 README에 있다.
+
 ## 0.3.0-SNAPSHOT | 2026-12-22 | #26
 
 - 개편 전 지역 API(`/api/regions*`, `/api/public-places`)와 `region` 패키지, 공공데이터 적재 스크립트(`data/`)를 삭제했다.
