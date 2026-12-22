@@ -12,6 +12,16 @@ MySQL과 백엔드를 한 번에 띄운다. Docker와 Docker Compose만 있으�
 
 코드를 바꾼 뒤에는 `docker compose up --build -d`로 다시 빌드한다. `docker compose down`은 데이터를 남기고, `docker compose down -v`는 DB 데이터까지 지운다. 로그는 `docker compose logs -f backend`로 본다.
 
+### 예시 데이터
+
+시연이나 개발용으로 예시 회원 6명, 17개 시·도의 장소 추천 글 42건, 길 7개, 좋아요, 자유게시판 글, 공지를 넣을 수 있다. 여러 번 실행해도 결과가 같다.
+
+```sh
+docker compose exec -T db sh -c 'mysql --default-character-set=utf8mb4 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" hyangdo' < dev/seed.sql
+```
+
+예시 회원은 `gumi01`, `busan01`, `jeju01`, `seoul01`, `jeonju01`과 운영자 `admin01`이고 비밀번호는 모두 `pass1234!`다. 실제 서비스 DB에는 넣지 않는다.
+
 ## 로컬 DB 연결
 
 1. MySQL에서 `CREATE DATABASE IF NOT EXISTS hyangdo CHARACTER SET utf8mb4;`를 실행한다.
