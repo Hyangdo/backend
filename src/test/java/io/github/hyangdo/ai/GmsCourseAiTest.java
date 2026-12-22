@@ -1,0 +1,54 @@
+package io.github.hyangdo.ai;
+
+import java.util.List;
+import java.util.Map;
+
+import io.github.hyangdo.common.api.ApiException;
+import io.github.hyangdo.common.api.ErrorCode;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class GmsCourseAiTest {
+    private final GmsCourseAi ai = new GmsCourseAi(JsonMapper.builder().build(), "http://localhost:1/unused", "",
+            "gpt-4.1-mini");
+
+    @Test
+    void 응답_본문에서_AI가_쓴_JSON을_꺼낸다() {
+        String body = """
+                {"choices":[{"message":{"role":"assistant","content":
+                  "{\\"comment\\":\\"가깝게 묶었습니다.\\",\\"items\\":[{\\"id\\":3,\\"dayNo\\":1,\\"visitOrder\\":1,\\"reason\\":\\"전망\\"}]}"}}]}
+                """;
+        var plan = ai.parse(body);
+        assertThat(plan.comment()).isEqualTo("가깝게 묶었습니다.");
+        assertThat(plan.items()).containsExactly(new CourseAi.Pick(3, 1, 1, "전망"));
+    }
+
+    @Test
+    void 형식이_맞지_않으면_AI_BAD_RESPONSE() {
+        for (String body : List.of("not json", "{\"choices\":[]}",
+                "{\"choices\":[{\"message\":{\"content\":\"그냥 글\"}}]}")) {
+            assertThatThrownBy(() -> ai.parse(body)).isInstanceOf(ApiException.class)
+                    .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.AI_BAD_RESPONSE);
+        }
+    }
+
+    @Test
+    void 키가_없으면_호출하지_않고_AI_UNAVAILABLE() {
+        assertThatThrownBy(() -> ai.recommend(List.of(), 1, "조건")).isInstanceOf(ApiException.class)
+                .extracting(e -> ((ApiException) e).getErrorCode()).isEqualTo(ErrorCode.AI_UNAVAILABLE);
+    }
+
+    @Test
+    void 요청은_모델과_JSON_스키마를_담는다() {
+        var body = ai.requestBody(List.of(new CourseAi.Candidate(1, "금오산 올레길", "ATTRACTION", "금오산",
+                36.0937, 128.3066, "평탄한 길")), 2, "걷기 편한 길");
+        assertThat(body.get("model")).isEqualTo("gpt-4.1-mini");
+        @SuppressWarnings("unchecked")
+        var format = (Map<String, Object>) body.get("response_format");
+        assertThat(format.get("type")).isEqualTo("json_schema");
+        assertThat(body.get("messages").toString()).contains("일차 수: 2", "걷기 편한 길", "금오산");
+    }
+}
