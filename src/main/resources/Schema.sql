@@ -142,29 +142,4 @@ CREATE TABLE IF NOT EXISTS `saved_course_item` (
     FOREIGN KEY (saved_course_id) REFERENCES `saved_course` (saved_course_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- free_post · 자유게시판 글
-CREATE TABLE IF NOT EXISTS `free_post` (
-    `free_post_id` BIGINT NOT NULL AUTO_INCREMENT,
-    `member_id` BIGINT NOT NULL,
-    `region_code` CHAR(5) NOT NULL,
-    `title` VARCHAR(100) NOT NULL,
-    `content` TEXT NOT NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (free_post_id),
-    INDEX idx_free_region_created (region_code, created_at),
-    FOREIGN KEY (member_id) REFERENCES `member` (member_id),
-    FOREIGN KEY (region_code) REFERENCES `region` (region_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- notice · 공지사항
-CREATE TABLE IF NOT EXISTS `notice` (
-    `notice_id` BIGINT NOT NULL AUTO_INCREMENT,
-    `member_id` BIGINT NOT NULL,
-    `title` VARCHAR(100) NOT NULL,
-    `content` TEXT NOT NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (notice_id),
-    FOREIGN KEY (member_id) REFERENCES `member` (member_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- free_post, notice는 board.sql에 있다.
