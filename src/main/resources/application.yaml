@@ -22,3 +22,8 @@ hyangdo:
     # HS256 서명 키. 32바이트 이상의 임의 문자열을 환경 변수로 지정한다.
     secret: ${JWT_SECRET}
     expiry: ${JWT_EXPIRY:2h}
+  ai:
+    # SSAFY GMS 팀 키. 비어 있으면 AI 길 추천은 503 AI_UNAVAILABLE을 돌려준다.
+    key: ${GMS_KEY:}
+    model: ${GMS_MODEL:gpt-4.1-mini}
+    endpoint: ${GMS_ENDPOINT:https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions}

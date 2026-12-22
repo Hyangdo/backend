@@ -7,6 +7,7 @@ JDK 25와 MySQL 8.4 기준이다. 프로젝트의 Gradle Wrapper를 사용한다
 1. MySQL에서 `CREATE DATABASE IF NOT EXISTS hyangdo CHARACTER SET utf8mb4;`를 실행한다.
 2. 실행 환경에 `DB_USERNAME`과 `DB_PASSWORD`를 지정한다. 다른 주소나 DB를 사용할 때는 `DB_URL`도 지정한다. 기본 주소는 `jdbc:mysql://localhost:3306/hyangdo`이다.
    JWT 서명 키 `JWT_SECRET`(32바이트 이상의 임의 문자열)도 지정한다. 토큰 유효 시간은 `JWT_EXPIRY`로 바꾸며 기본값은 `2h`다.
+   AI 길 추천을 쓰려면 SSAFY GMS 팀 키를 `GMS_KEY`로 지정한다. 모델은 `GMS_MODEL`(기본 `gpt-4.1-mini`)로 바꾼다. 키가 없으면 AI 길 추천만 503을 돌려준다. 키는 커밋하지 않는다.
 3. 처음에는 테이블 생성 권한이 있는 계정으로 아래 명령을 실행한다.
 
 ```powershell
